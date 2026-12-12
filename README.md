@@ -54,7 +54,8 @@ El diseño de sistemas en `my-first-game/game.js` evita cualquier disonancia lud
   * **Noche Abisal Neo-Kyoto (`#090514` / `#1a1025`):** Fondo profundo que maximiza la legibilidad de siluetas y proyectiles.
   * **Cian Eléctrico (`#00f0ff` / `#0066ff`):** Identidad cromática de **KAI**, sus estelas de impacto y la *Onda Neón*.
   * **Carmesí Neón (`#ff2a54` / `#ff7b00`):** Identidad cromática del androide **VEX** y alertas de peligro algorítmico.
-  * **Dorado Sobrecarga (`#ffd600` / `#ffb703`):** Indicador visual de barra de energía al `100%`, *hitboxes* activas y drenaje de vida fantasma (*ghost health*).
+  * **Dorado Sobrecarga (`#ffd600` / `#ffb703`):** Indicador visual de barra de energía al `100%`, *Super Armor* del Tanque (`KRON`) y drenaje de vida fantasma (*ghost health*).
+  * **Verde Cibernético (`#00e676` / `#e6fff5`):** Acento de soporte y tecnología auxiliar reservado para el arquetipo **Soporte (`SERA-7` y Dron `AEGIS`)** y estados de recuperación vulnerable (`RECOVER`).
 * **Tagline Comercial (CTA):**
   > ⚡ **«Domina el Pulso. Quiebra el Algoritmo. ¡JUGAR AHORA EN EL CYBER-DOJO!»**
 

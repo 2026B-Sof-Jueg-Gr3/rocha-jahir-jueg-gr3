@@ -1,0 +1,10 @@
+id,flujo,categoria,concepto,creditos,frecuencia_por_min,aporte_creditos_min,minutos_solo_fuente,minutos_hasta_1a_mejora,notas
+grifo_victoria,grifo,combate,"Victoria en combate (al mejor de 3 rounds)",45,0.45,20.25,4.94,3.01,"Fuente principal (~1 duelo cada 1.5 min con ~68% de victorias iniciales)"
+grifo_derrota,grifo,combate,"Consolacion por derrota completada",15,0.22,3.30,30.30,3.01,"Evita bloqueo de progresion cuando el jugador pierde aprendiendo patrones"
+grifo_perfect,grifo,maestria,"Bono por Round Perfect (100% HP restante)",25,0.08,2.00,50.00,3.01,"Recompensa el bloqueo limpio y el control de espacio"
+grifo_capitulo,grifo,progresion,"Bono por superar capitulo en Modo Arcade",30,0.15,4.50,22.22,3.01,"Impulso al avanzar en la escalera NYX -> KRON -> VEX"
+grifo_secreto,grifo,exploracion,"Descubrimiento de Secreto (recompensa unica)",40,0.08,3.20,31.25,3.01,"4 secretos en total (40-60 cr c/u); acelera la 1.a mejora si se explora"
+sumidero_mejora_n1,sumidero,mejora,"Mejora Nivel 1 (Servos de Pulso I)",-100,0,0,0,3.01,"Primer sumidero permanente; meta de compra entre 2 y 4 min"
+sumidero_arbol_completo,sumidero,mejora,"Arbol completo de mejoras (Niveles 1 a 5)",-2821,0,0,0,3.01,"Sumidero total de progresion permanente (100+283+520+800+1118)"
+sumidero_recarga_arcade,sumidero,recarga,"Recarga de Nucleo (Continuar Arcade con 50% energia)",-35,0,0,0,3.01,"Sumidero recurrente al reintentar un rival avanzado conservando racha"
+sumidero_sobrecarga_round,sumidero,recarga,"Bateria de Sobrecarga (+35% energia inicial por duelo)",-25,0,0,0,3.01,"Consumible tactico opcional para intentos dificiles o caza de secretos"

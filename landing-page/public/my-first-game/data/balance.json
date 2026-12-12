@@ -1,0 +1,150 @@
+{
+  "version": "1.0",
+  "VIDA_MAX": 100,
+  "ENERGIA_MAX": 100,
+  "TIEMPO_ROUND": 60,
+  "ROUNDS_PARA_GANAR": 2,
+  "MAX_ROUNDS": 5,
+  "GRAVEDAD": 1550,
+  "VELOCIDAD_CAMINAR": 280,
+  "FUERZA_SALTO": -650,
+  "FACTOR_DANIO_BLOQUEO": 0.2,
+  "BLOCKSTUN_MS": 95,
+  "FACTOR_KNOCKBACK_BLOQUEO": 0.42,
+  "UMBRAL_KNOCKBACK_AEREO": 300,
+  "IMPULSO_Y_IMPACTO_FUERTE": -180,
+  "FACTOR_FRICCION_ATURDIDO": 0.9,
+  "HIT_STOP_MS": 62,
+  "HIT_STOP_ESPECIAL_MS": 88,
+  "VENTANA_COMBO_MS": 1850,
+  "VELOCIDAD_VIDA_FANTASMA": 28,
+  "ENERGIA_AL_GOLPEAR": 20,
+  "ENERGIA_AL_BLOQUEAR": 10,
+  "ENERGIA_AL_RECIBIR": 15,
+  "ATAQUES": {
+    "punch": {
+      "dano": 6,
+      "startup": 65,
+      "active": 95,
+      "recovery": 145,
+      "alcanceX": 48,
+      "offsetY": -76,
+      "anchoHitbox": 54,
+      "altoHitbox": 32,
+      "knockback": 185,
+      "hitstun": 230
+    },
+    "kick": {
+      "dano": 10,
+      "startup": 115,
+      "active": 125,
+      "recovery": 210,
+      "alcanceX": 66,
+      "offsetY": -56,
+      "anchoHitbox": 72,
+      "altoHitbox": 38,
+      "knockback": 295,
+      "hitstun": 320
+    },
+    "special": {
+      "dano": 15,
+      "startup": 140,
+      "active": 110,
+      "recovery": 240,
+      "velocidadProyectil": 590,
+      "anchoProyectil": 34,
+      "altoProyectil": 28,
+      "knockback": 390,
+      "hitstun": 410
+    }
+  },
+  "DIFICULTADES": {
+    "facil": {
+      "intervaloDecision": 480,
+      "probBloqueo": 0.14,
+      "agresividad": 0.36,
+      "probAtaque": 0.34,
+      "probBloqueoCorto": 0.1,
+      "probRetrocederCorto": 0.22,
+      "probEspecial": 0.45,
+      "factorVelocidad": 0.84
+    },
+    "normal": {
+      "intervaloDecision": 270,
+      "probBloqueo": 0.44,
+      "agresividad": 0.64,
+      "probAtaque": 0.56,
+      "probBloqueoCorto": 0.22,
+      "probRetrocederCorto": 0.14,
+      "probEspecial": 0.75,
+      "factorVelocidad": 1.0
+    },
+    "dificil": {
+      "intervaloDecision": 155,
+      "probBloqueo": 0.72,
+      "agresividad": 0.86,
+      "probAtaque": 0.6,
+      "probBloqueoCorto": 0.32,
+      "probRetrocederCorto": 0.08,
+      "probEspecial": 0.92,
+      "factorVelocidad": 1.12
+    }
+  },
+  "IA_GLOBAL": {
+    "probRetrocederLejos": 0.14,
+    "rangoDeteccionProyectil": 165,
+    "rangoReaccionAtaque": 135,
+    "probSaltoProyectil": 0.45,
+    "distMinEspecial": 130,
+    "distMinEspecialFase2": 95,
+    "rangoCombateCorto": 105,
+    "rangoCadenaPatada": 125,
+    "rangoPunoCorto": 72,
+    "probPunoCorto": 0.58,
+    "distMinSaltoAcercarse": 210,
+    "probSaltoAcercarse": 0.16
+  },
+  "RIVALES": {
+    "nyx": {
+      "dificultad": "facil",
+      "telegraphMs": 450,
+      "rasgos": {
+        "factorVelocidad": 1.15,
+        "factorRecovery": 0.8,
+        "factorVida": 1.0,
+        "agresividad": 0.92,
+        "probRetrocederCorto": 0.04,
+        "probBloqueoCorto": 0.06,
+        "probBloqueo": 0.08,
+        "probRetrocederLejos": 0.04
+      }
+    },
+    "kron": {
+      "dificultad": "normal",
+      "telegraphMs": 380,
+      "rasgos": {
+        "factorVelocidad": 0.85,
+        "factorRecovery": 1.0,
+        "factorVida": 1.25,
+        "probBloqueoFrontal": 0.78,
+        "probBloqueoCortoFrontal": 0.42,
+        "retrasoGiroMs": 250,
+        "superArmorKickStartup": true
+      }
+    },
+    "vex": {
+      "dificultad": "dificil",
+      "telegraphMs": 320,
+      "rasgos": {
+        "factorVelocidad": 1.0,
+        "factorRecovery": 1.0,
+        "factorVida": 1.0,
+        "umbralFase2": 0.5,
+        "hitStopFase2Ms": 340,
+        "energiaAlRecibirFase2": 25,
+        "probEspecialFase2": 0.96,
+        "probCadenaPunoPatada": 0.72
+      }
+    }
+  }
+}

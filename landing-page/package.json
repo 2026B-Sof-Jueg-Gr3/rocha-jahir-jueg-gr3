@@ -9,7 +9,8 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "balance": "node ../tools/exportar-balance.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",

@@ -1,0 +1,4 @@
+capitulo,id_capitulo,nombre,rivales,mecanica_ensena,pico_valle_dificultad,intensidad_1_10,tiempo_round_seg,bono_creditos,notas_ritmo
+1,cap_1_base,BASE,"kibo,nyx","Lectura de telegraph, bloqueo terrestre (-80% dano) y castigo de recovery frente a presion rapida",VALLE_ENTRADA,4,90,30,"Cap. 1 (1 round c/u): KIBO-01 para practicar y ganar creditos -> NYX como primer examen de defensa"
+2,cap_2_habilidad,NUEVA HABILIDAD,"volt,kron","Saltar proyectiles frecuentes (zoner), cruce aereo cross-up y respeto a Super Armor dorada",PICO_MEDIO,7,90,45,"Cap. 2 (1 round c/u): VOLT-9 exige leer trayectorias -> KRON rompe el ataque frontal plano"
+3,cap_3_maestria,MAESTRIA,"sera,vex","Cambio de objetivo (destruir dron AEGIS primero) y dominio integral ante VEX en 2 fases al mejor de 3",PICO_CLIMAX,10,90,60,"Cap. 3: SERA-7 introduce prioridad de objetivos -> VEX (2 rounds) cierra el torneo en 10-15 min totales"

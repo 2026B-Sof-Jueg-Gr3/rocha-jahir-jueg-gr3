@@ -42,10 +42,10 @@ El diseño de sistemas en `my-first-game/game.js` evita cualquier disonancia lud
 | Mecánica Implementada en `game.js` | Parámetros Técnicos del Motor | Resonancia con la Curva de Aprendizaje y el Lore |
 | :--- | :--- | :--- |
 | **Fases de Ataque (*Startup / Active / Recovery*)** | **Puñetazo (`J`):** `65 / 95 / 145 ms` (`6` daño, alcance `48 px`)<br>**Patada (`K`):** `115 / 125 / 210 ms` (`10` daño, alcance `66 px`)<br>**Onda Neón (`L`):** `140 / 110 / 240 ms` (`15` daño) | Cada técnica exige compromiso temporal. El jugador aprende que lanzar patadas pesadas al vacío deja a KAI expuesto durante `210 ms` de recuperación (*whiff punish*), obligándolo a pensar como un maestro marcial que mide la distancia antes de ejecutar. |
-| **Hit-Stop, Knockback y Ventana de Combos** | `HITSTOP_GOLPE_MS: 62 ms`<br>`HITSTOP_ESPECIAL_MS: 88 ms`<br>`COMBO_VENTANA_MS: 1850 ms` | La micro-congelación de físicas (*hit-stop*) al conectar un golpe brinda retroalimentación cinética inmediata y abre una fracción de segundo para encadenar combos dentro de la ventana de `1.85 s`, recompensando el ritmo y la precisión sobre el *button mashing*. |
-| **Bloqueo Defensivo en Suelo y Control de Espacio** | `FACTOR_DANIO_BLOQUEO: 0.20` (`-80%` daño)<br>`GRAVEDAD_Y: 1550`<br>`SEPARACION_MIN: 56 px` | El escudo fotónico (`S` / `↓`) requiere tener los pies anclados al tatami (`enElSuelo()`). Saltar compulsivamente impide bloquear en el aire, enseñando al jugador el valor del posicionamiento terrestre (*footsies*) y la lectura de las ofensivas de VEX. |
+| **Hit-Stop, Knockback y Ventana de Combos** | `HIT_STOP_MS: 62 ms`<br>`HIT_STOP_ESPECIAL_MS: 88 ms`<br>`VENTANA_COMBO_MS: 1850 ms` | La micro-congelación de físicas (*hit-stop*) al conectar un golpe brinda retroalimentación cinética inmediata y abre una fracción de segundo para encadenar combos dentro de la ventana de `1.85 s`, recompensando el ritmo y la precisión sobre el *button mashing*. |
+| **Bloqueo Defensivo en Suelo y Control de Espacio** | `FACTOR_DANIO_BLOQUEO: 0.20` (`-80%` daño)<br>`GRAVEDAD: 1550`<br>`SEPARACION_MIN: 56 px` | El escudo fotónico (`S` / `↓`) requiere tener los pies anclados al tatami (`enElSuelo()`). Saltar compulsivamente impide bloquear en el aire, enseñando al jugador el valor del posicionamiento terrestre (*footsies*) y la lectura de las ofensivas de VEX. |
 | **Gestión de Barra de Energía y Proyectil *Onda Neón*** | Carga por golpe (`+20`), bloqueo (`+10`), daño recibido (`+15`). Requiere `100%` de carga (`ENERGIA_MAX: 100`) | Transforma la defensa paciente y el intercambio táctico en potencia ofensiva. El jugador aprende a administrar su barra como un recurso estratégico para castigar a VEX a distancia o cerrar un round crítico. |
-| **Escalado de la IA de VEX (3 Protocolos)** | **Fácil:** reacción `480 ms`, bloqueo `14%`<br>**Normal:** reacción `285 ms`, bloqueo `40%`<br>**Difícil:** reacción `155 ms`, bloqueo `72%` | La máquina de estados de VEX incrementa su velocidad de lectura y tasa de guardia en cada dificultad. Superar el protocolo *Difícil* materializa el triunfo de los reflejos humanos sobre la predicción algorítmica de *Aethelgard*. |
+| **Escalado de la IA de VEX (3 Protocolos)** | **Fácil:** reacción `480 ms`, bloqueo `14%` (corto `10%`)<br>**Normal:** reacción `270 ms`, bloqueo `44%` (corto `22%`)<br>**Difícil:** reacción `155 ms`, bloqueo `72%` (corto `32%`) | La máquina de estados de VEX incrementa su velocidad de lectura y tasa de guardia en cada dificultad. Superar el protocolo *Difícil* materializa el triunfo de los reflejos humanos sobre la predicción algorítmica de *Aethelgard*. |
 
 ### 4. 🔥 Identidad del Juego
 * **Pilar de Diseño Central (*Core Pillar*):** **«Precisión Táctica Arcade 100% Procedimental»** — Combate 1 vs 1 de respuesta inmediata, lectura clara de *frame data* y alto impacto audiovisual generado íntegramente mediante código matemático sin depender de archivos multimedia externos.
@@ -106,7 +106,7 @@ El flujo de integración y despliegue continuo definido en [`../.github/workflow
 
 1. **Job 1 (`deploy-github-pages`) — Compilación Unificada de Astro + Phaser en GitHub Pages:**
    * Configura **Node.js 22**, instala dependencias dentro de `./landing-page` (`npm ci`) y ejecuta `npm run build` para generar el sitio estático en `./landing-page/dist/`.
-   * Ejecuta la fusión de artefactos copiando íntegramente `./my-first-game/*` dentro de `./landing-page/dist/my-first-game/`, garantizando que la Landing Page se sirva en la raíz (`/rocha-jahir-jueg-gr3/`) y el juego permanezca operativo en `/rocha-jahir-jueg-gr3/my-first-game/`.
+   * La integración `neonKombatGameSyncIntegration` en `landing-page/astro.config.mjs` sincroniza automáticamente `my-first-game/game.js` hacia `dist/my-first-game/` sin sobrescribir el `index.html` generado por Astro (`src/pages/my-first-game/index.astro`), garantizando que la Landing Page se sirva en `/rocha-jahir-jueg-gr3/` y el canvas integrado en `/rocha-jahir-jueg-gr3/my-first-game/`.
    * Empaqueta y publica el artefacto oficial con `actions/upload-pages-artifact@v3` y `actions/deploy-pages@v4`.
 2. **Job 2 (`deploy-itchio`) — Distribución Continua hacia Itch.io con Butler CLI:**
    * Descarga e instala la última versión oficial de **Itch.io Butler CLI** en el runner `ubuntu-latest`.
@@ -126,8 +126,9 @@ El flujo de integración y despliegue continuo definido en [`../.github/workflow
 | **`K`** | **Patada Pesada** (`10 PTS` de daño, `115 ms` startup, gran alcance y *knockback*) |
 | **`L`** | **Especial: Onda Neón** (`15 PTS` de daño, proyectil de plasma al tener **100% de energía**) |
 | **`P`** o **`ESC`** | Pausar / Reanudar combate |
-| **`H`** | Mostrar / Ocultar visor técnico de *Hurtboxes* (verde) y *Hitboxes* (dorado) en tiempo real |
-| **`M`** | Activar / Silenciar el sintetizador Web Audio API |
+| **`H`** | Mostrar / Ocultar visor técnico de *Hurtboxes* (verde), *Hitboxes* cuerpo a cuerpo (rojo) y proyectiles (amarillo) en tiempo real |
+| **`M`** | Activar / Silenciar el sintetizador Web Audio API (SFX y BGM) |
+| **`F`** *(en menú)* | Iniciar **Modo Arcade** (escalera de 3 rivales: NYX, KRON y VEX) |
 
 ---
 

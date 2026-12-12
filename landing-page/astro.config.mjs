@@ -7,10 +7,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * Sincroniza ../my-first-game/game.js hacia public/my-first-game/game.js
- * y hacia dist/my-first-game/game.js.
- * La página HTML en /rocha-jahir-jueg-gr3/my-first-game/ es generada de forma nativa
- * por Astro desde src/pages/my-first-game/index.astro tanto en `npm run dev` como en `npm run build`.
+ * Sincroniza ../my-first-game (incluyendo game.js y data/balance.json)
+ * hacia public/my-first-game/ y hacia dist/my-first-game/, sin pisar el
+ * index.html generado por Astro desde src/pages/my-first-game/index.astro.
  */
 function syncGameAssets(targetDir, cleanDuplicatePublicIndex = false) {
   const sourceDir = path.resolve(__dirname, '../my-first-game');
@@ -30,6 +29,12 @@ function syncGameAssets(targetDir, cleanDuplicatePublicIndex = false) {
     }
   }
 
+  // Limpiar data/ en destino antes de copiar para reflejar borrados o renombrados (p. ej. pruebas de fallback)
+  const targetDataDir = path.join(targetDir, 'data');
+  if (fs.existsSync(targetDataDir)) {
+    fs.rmSync(targetDataDir, { recursive: true, force: true });
+  }
+
   const entries = fs.readdirSync(sourceDir, { withFileTypes: true });
   for (const entry of entries) {
     if (entry.name === 'index.html') continue;
@@ -44,25 +49,39 @@ function syncGameAssets(targetDir, cleanDuplicatePublicIndex = false) {
 }
 
 function neonKombatGameSyncIntegration() {
+  const publicGameDir = path.resolve(__dirname, './public/my-first-game');
+
   return {
     name: 'neon-kombat-game-sync',
     hooks: {
       'astro:config:setup': () => {
-        const publicGameDir = path.resolve(__dirname, './public/my-first-game');
         syncGameAssets(publicGameDir, true);
       },
       'astro:server:setup': ({ server }) => {
         server.middlewares.use((req, res, next) => {
           if (!req.url) return next();
-          if (req.url === '/my-first-game' || req.url === '/my-first-game/') {
-            res.writeHead(302, { Location: '/rocha-jahir-jueg-gr3/my-first-game/' });
+          const [pathname, query = ''] = req.url.split('?');
+          const qs = query ? `?${query}` : '';
+
+          if (pathname === '/my-first-game' || pathname === '/my-first-game/') {
+            res.writeHead(302, { Location: `/rocha-jahir-jueg-gr3/my-first-game/${qs}` });
             res.end();
             return;
           }
-          if (req.url.startsWith('/rocha-jahir-jueg-gr3/my-first-game/index.html')) {
-            res.writeHead(302, { Location: '/rocha-jahir-jueg-gr3/my-first-game/' });
+          if (pathname === '/rocha-jahir-jueg-gr3/my-first-game') {
+            res.writeHead(302, { Location: `/rocha-jahir-jueg-gr3/my-first-game/${qs}` });
             res.end();
             return;
+          }
+          if (pathname === '/rocha-jahir-jueg-gr3/my-first-game/index.html') {
+            res.writeHead(302, { Location: `/rocha-jahir-jueg-gr3/my-first-game/${qs}` });
+            res.end();
+            return;
+          }
+
+          // Re-sincronizar game.js y data/ en cada petición de desarrollo al juego
+          if (pathname.startsWith('/rocha-jahir-jueg-gr3/my-first-game/')) {
+            syncGameAssets(publicGameDir, true);
           }
           next();
         });

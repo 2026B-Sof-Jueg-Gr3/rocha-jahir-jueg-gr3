@@ -59,12 +59,14 @@ jobs:
         working-directory: ./landing-page
         run: npm run build
 
-      - name: "🕹️ Integrar carpeta my-first-game dentro de landing-page/dist/my-first-game"
+      - name: "🔍 Verificar artefacto compilado (Astro + game.js y data/ sincronizados)"
         run: |
-          mkdir -p ./landing-page/dist/my-first-game
-          cp -r ./my-first-game/* ./landing-page/dist/my-first-game/
           ls -la ./landing-page/dist/
           ls -la ./landing-page/dist/my-first-game/
+          ls -la ./landing-page/dist/my-first-game/data/
+          test -f ./landing-page/dist/my-first-game/index.html
+          test -f ./landing-page/dist/my-first-game/game.js
+          test -f ./landing-page/dist/my-first-game/data/balance.json
 
       - name: "📤 Subir artefacto compilado para GitHub Pages"
         uses: actions/upload-pages-artifact@v3
