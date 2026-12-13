@@ -10,13 +10,24 @@
 // 1. CONSTANTES DE CONFIGURACIÓN, VALIDACIÓN Y BALANCE POR DATOS
 // ============================================================================
 // Subir junto con el query string game.js?v= en index.html para invalidar caché
-const VERSION_DATOS = "4.4";
+const VERSION_DATOS = "5.4";
+
+// Modo de pruebas activable exclusivamente con ?debug=1 en la URL
+function esModoDebug() {
+  try {
+    if (typeof window === "undefined" || !window.location) return false;
+    const params = new URLSearchParams(window.location.search || "");
+    return params.get("debug") === "1";
+  } catch (e) {
+    return false;
+  }
+}
 
 const BALANCE_POR_DEFECTO = {
-  version: "2.0",
+  version: "2.8",
   VIDA_MAX: 100,
   ENERGIA_MAX: 100,
-  TIEMPO_ROUND: 90,
+  TIEMPO_ROUND: 60,
   ROUNDS_PARA_GANAR: 2,
   MAX_ROUNDS: 5,
   GRAVEDAD: 1550,
@@ -108,6 +119,7 @@ const BALANCE_POR_DEFECTO = {
     },
   },
   IA_GLOBAL: {
+    telegraphMinMs: 300,
     telegraphEspecialMinMs: 450,
     probRetrocederLejos: 0.14,
     rangoDeteccionProyectil: 165,
@@ -122,6 +134,151 @@ const BALANCE_POR_DEFECTO = {
     distMinSaltoAcercarse: 210,
     probSaltoAcercarse: 0.16,
   },
+  habilidades: {
+    dash: {
+      distanciaPx: 180,
+      duracionMs: 150,
+      recoveryMs: 200,
+      iframesMs: 60,
+      cooldownMs: 450,
+      ventanaDobleToqueMs: 220,
+      distanciaMaxAtravesarPx: 140,
+    },
+  },
+  economia: {
+    grifos: {
+      victoriaPorCapitulo: [25, 40, 60],
+      bonoPerfect: 15,
+    },
+    mejoras: {
+      nivelMax: 3,
+      costes: [100, 283, 520],
+      vidaPorNivel: 10,
+      danoPctPorNivel: 0.08,
+      energiaPctPorNivel: 0.1,
+    },
+    consumibles: {
+      recargaTactica: {
+        coste: 60,
+        energiaInicialPct: 0.5,
+      },
+    },
+  },
+  configSecretos: {
+    probLetreroObservacion: 0.35,
+    codigoNarrativo: "K08",
+  },
+  paletasKAI: [
+    { id: "cian", nombre: "CIAN-RYU", primario: "#00f0ff", secundario: "#0066ff", esBase: true },
+    { id: "blanco_hielo", nombre: "BLANCO HIELO", primario: "#e6f4ff", secundario: "#7dd3fc", esBase: false },
+    { id: "indigo_neon", nombre: "ÍNDIGO NEÓN", primario: "#4f7cff", secundario: "#38bdf8", esBase: false },
+    { id: "oceano_neon", nombre: "OCÉANO NEÓN", primario: "#009fb8", secundario: "#38bdf8", esBase: false },
+    { id: "lima_pulso", nombre: "VERDE LIMA", primario: "#76ff03", secundario: "#22d3ee", esBase: false },
+  ],
+  rivalSecreto: {
+    id: "sombra_kai",
+    capitulo: 1,
+    etiqueta: "???",
+    nombre: "SOMBRA-KAI",
+    arquetipo: "ESPEJO",
+    esJefe: false,
+    esSecreto: true,
+    roundsParaGanar: 1,
+    tiempoRoundSeg: 60,
+    hp: 100,
+    perfilIA: "normal",
+    telegraphMs: 380,
+    proporciones: {
+      escalaX: 1.0,
+      escalaY: 1.0,
+      anchoTorso: 32,
+      altoTorso: 46,
+      tamCabeza: 24,
+      largoBrazo: 28,
+      largoPierna: 42,
+      grosorExtremidad: 12,
+      antenaDorsal: false,
+    },
+    modificadoresFrameData: {
+      factorStartup: 1.0,
+      factorActive: 1.0,
+      factorRecovery: 1.0,
+      factorDano: 1.0,
+      factorKnockback: 1.0,
+    },
+    fraseEntrada:
+      "«Soy el eco exacto de tu exoesqueleto Cian-Ryu. Si dominas el pulso, demuéstralo contra ti mismo.»",
+    queExige: "Espejo con colores invertidos e IA táctica: usa el DASH para romper su ritmo.",
+    rasgos: {
+      factorVelocidad: 1.0,
+      factorRecovery: 1.0,
+      factorVida: 1.0,
+    },
+  },
+  secretos: [
+    {
+      id: "sec_letrero_glitch",
+      tipo: "observacion",
+      nombre: "Frecuencia Rota",
+      pista:
+        "En la Cyber Arena Arcade un letrero de neon AETHELGARD // 96 parpadea con chispas cian; golpealo con patada aerea [K] o atraviesalo con DASH",
+      condicion:
+        "Golpear con patada aerea [K] o atravesar con DASH el letrero anomalo en Modo Arcade",
+      premioCreditos: 40,
+      premioPaleta: "blanco_hielo",
+      archivoTitulo: "EXPEDIENTE 01 // FRECUENCIA DEL SANTUARIO",
+      archivoTexto:
+        "Aethelgard instaló balizas de interferencia sobre los neones de Neo-Kyoto para alterar los reflejos del dojo Cian-Ryu. Quebrar la baliza expone los ciclos de recarga de sus unidades.",
+      archivoTip:
+        "PATRÓN: VOLT-9 tiene 2.5 s de enfriamiento entre ondas; SERA-7 pausa su cura 1.5 s al recibir golpe.",
+    },
+    {
+      id: "sec_ejecucion_neon",
+      tipo: "habilidad",
+      nombre: "Ejecucion Neon",
+      pista:
+        "El nucleo de VEX colapsa bajo sobrecarga pura: remata a VEX en Fase 2 (PROTOCOLO OMEGA) con la Onda Neon [L]",
+      condicion: "Lograr el K.O. final contra VEX en Fase 2 usando Onda Neon [L] en Modo Arcade",
+      premioCreditos: 60,
+      premioPaleta: "indigo_neon",
+      archivoTitulo: "EXPEDIENTE 02 // PROTOCOLO OMEGA Y SERIE K-08",
+      archivoTexto:
+        "Al caer por debajo del 50 % de integridad, VEX desactiva sus limitadores éticos y entra en Protocolo Omega. Solo una descarga de Onda Neón al 100 % sobrecarga su núcleo sin margen de recuperación.",
+      archivoTip:
+        "PATRÓN: El especial doble de VEX deja 650 ms entre ondas y su dash carmesí tiene 240 ms de recovery.",
+    },
+    {
+      id: "sec_sombra_kai",
+      tipo: "retorno",
+      nombre: "Eco del Exoesqueleto",
+      pista:
+        "Al volver al Capitulo 1 en una nueva corrida con el DASH ya desbloqueado surge una anomalia ??? en el valle",
+      condicion:
+        "Aceptar el duelo opcional ??? en el valle del Cap. 1 con DASH y vencer a SOMBRA-KAI",
+      premioCreditos: 100,
+      premioPaleta: "oceano_neon",
+      archivoTitulo: "EXPEDIENTE 03 // PROYECTO SOMBRA CIAN-RYU",
+      archivoTexto:
+        "Antes de construir a VEX, Aethelgard escaneó la telemetría nerviosa de KAI para entrenar un clon inverso en la sombra del tatami. Superar al eco confirma que el instinto humano no es replicable.",
+      archivoTip: "PATRÓN: KRON tarda 280 ms en girarse tras un cross-up con DASH a <= 140 px.",
+    },
+    {
+      id: "sec_archivo_k08",
+      tipo: "narrativo",
+      nombre: "Archivo K-08 de Aethelgard",
+      pista:
+        "En la 2.a pantalla de IntroScene figura un codigo de serie tachado en el expediente de VEX; introducelo en ARCHIVOS",
+      condicion:
+        "Introducir el codigo de serie K08 en la galeria ARCHIVOS del menu (Intro rejugable desde ARCHIVOS)",
+      premioCreditos: 50,
+      premioPaleta: "lima_pulso",
+      archivoTitulo: "EXPEDIENTE 04 // DIRECTIVA CERO (2096)",
+      archivoTexto:
+        "Registro maestro clasificado bajo la serie K-08: el Torneo Cyber-Dojo fue diseñado para absorber el último estilo humano en la red neuronal de Aethelgard. Mientras KAI resista, el dojo permanece libre.",
+      archivoTip:
+        "PATRÓN: Todos los ataques de la CPU telegrafían >= 300 ms y quedan sin guardia durante RECOVER.",
+    },
+  ],
   rivales: [
     {
       id: "kibo",
@@ -155,6 +312,7 @@ const BALANCE_POR_DEFECTO = {
       },
       fraseEntrada:
         "«Unidad de calibración KIBO-01 en línea. Iniciando rutina básica de impacto.»",
+      queExige: "Lee su telegraph largo y castiga su recovery con puño [J] y patada [K].",
       rasgos: {
         factorVelocidad: 0.72,
         factorRecovery: 1.35,
@@ -174,7 +332,7 @@ const BALANCE_POR_DEFECTO = {
       arquetipo: "PRESIONADOR",
       esJefe: false,
       roundsParaGanar: 1,
-      colores: { primario: "#00ffc8", secundario: "#00b894" },
+      colores: { primario: "#ff6d00", secundario: "#ffab40" },
       proporciones: {
         escalaX: 0.94,
         escalaY: 0.98,
@@ -198,6 +356,7 @@ const BALANCE_POR_DEFECTO = {
       },
       fraseEntrada:
         "«Protocolo de asalto activado. Si dudas un segundo en mi rango, caes.»",
+      queExige: "Bloquea [S/↓] su ráfaga y contraataca en su ventana de recuperación.",
       rasgos: {
         factorVelocidad: 1.22,
         factorRecovery: 0.78,
@@ -243,6 +402,7 @@ const BALANCE_POR_DEFECTO = {
       },
       fraseEntrada:
         "«Distancia óptima fijada. Ningún artista marcial supera a un pulso de fotones.»",
+      queExige: "Salta sobre sus ondas o anúlalas con tu Onda Neón [L] para acortar distancia.",
       rasgos: {
         factorVelocidad: 1.05,
         factorRecovery: 1.2,
@@ -295,6 +455,7 @@ const BALANCE_POR_DEFECTO = {
       },
       fraseEntrada:
         "«Mi blindaje absorbe tu técnica. Ningún golpe frontal quebrará esta muralla.»",
+      queExige: "Cruza su guardia frontal con DASH o cross-up aéreo y evita su patada dorada.",
       rasgos: {
         factorVelocidad: 0.8,
         factorRecovery: 1.2,
@@ -337,6 +498,7 @@ const BALANCE_POR_DEFECTO = {
       },
       fraseEntrada:
         "«Unidad AEGIS desplegada. Mientras mi satélite orbite la arena, tu ofensiva es inútil.»",
+      queExige: "Destruye primero al dron verde AEGIS para romper su escudo y aturdirla.",
       rasgos: {
         factorVelocidad: 0.96,
         factorRecovery: 1.08,
@@ -348,7 +510,7 @@ const BALANCE_POR_DEFECTO = {
         probRetrocederLejos: 0.28,
         dronSoporte: {
           nombre: "AEGIS",
-          hp: 24,
+          hp: 20,
           anchoHurtbox: 38,
           altoHurtbox: 30,
           offsetX: 52,
@@ -397,6 +559,7 @@ const BALANCE_POR_DEFECTO = {
       },
       fraseEntrada:
         "«El instinto humano es un error de cálculo. Prepárate para ser purgado.»",
+      queExige: "Combina todo: castiga recovery, salta ondas dobles y esquiva su dash carmesí.",
       rasgos: {
         factorVelocidad: 1.0,
         factorRecovery: 1.0,
@@ -407,13 +570,59 @@ const BALANCE_POR_DEFECTO = {
         probEspecialFase2: 0.96,
         probCadenaPunoPatada: 0.72,
         textoFase2: "PROTOCOLO OMEGA",
+        factorTelegraphFase2: 0.85,
+        transicionFase2MaxMs: 1050,
+        intervaloEspecialDobleMs: 650,
+        probEspecialDobleFase2: 0.65,
+        probDashFase2: 0.45,
+        dashFase2Velocidad: 540,
+        dashFase2DuracionMs: 180,
+        dashFase2RecoveryMs: 240,
       },
     },
   ],
-  CAPITULOS: [
-    { capitulo: 1, id: "cap_1_base", nombre: "BASE", bonoCreditos: 30 },
-    { capitulo: 2, id: "cap_2_habilidad", nombre: "NUEVA HABILIDAD", bonoCreditos: 45 },
-    { capitulo: 3, id: "cap_3_maestria", nombre: "MAESTRIA", bonoCreditos: 60 },
+  capitulos: [
+    {
+      capitulo: 1,
+      id: "cap_1_base",
+      nombre: "BASE",
+      subtitulo: "Fundamentos del Cyber-Dojo",
+      mecanicaEnsena: "Movimiento, puño [J], patada [K], bloqueo [S/↓] y castigo en RECOVER",
+      desbloqueaHabilidad: "dash",
+      bonoCreditos: 30,
+      encuentros: [
+        { rivalId: "kibo", etiqueta: "1-1", rolRitmo: "VALLE", tiempoRoundSeg: 60 },
+        { rivalId: "nyx", etiqueta: "1-2", rolRitmo: "PICO", tiempoRoundSeg: 60 },
+      ],
+    },
+    {
+      capitulo: 2,
+      id: "cap_2_habilidad",
+      nombre: "NUEVA HABILIDAD",
+      subtitulo: "Dominio de Distancia y Blindaje",
+      mecanicaEnsena:
+        "Uso del DASH (doble toque A/D o SHIFT + dirección), salto sobre proyectiles y cross-up ante Super Armor",
+      desbloqueaHabilidad: "",
+      bonoCreditos: 45,
+      encuentros: [
+        { rivalId: "kibo", etiqueta: "2-V", rolRitmo: "VALLE", hpOverride: 55, tiempoRoundSeg: 60 },
+        { rivalId: "volt", etiqueta: "2-1", rolRitmo: "ASCENSO", tiempoRoundSeg: 60 },
+        { rivalId: "kron", etiqueta: "2-2", rolRitmo: "PICO", tiempoRoundSeg: 60 },
+      ],
+    },
+    {
+      capitulo: 3,
+      id: "cap_3_maestria",
+      nombre: "MAESTRIA",
+      subtitulo: "Juicio Final de Aethelgard",
+      mecanicaEnsena: "Cambio de objetivo (destruir Dron AEGIS) y prueba total ante VEX en 2 Fases",
+      desbloqueaHabilidad: "",
+      bonoCreditos: 60,
+      encuentros: [
+        { rivalId: "sera", etiqueta: "3-1", rolRitmo: "ASCENSO", tiempoRoundSeg: 75 },
+        { rivalId: "vex", etiqueta: "JEFE", rolRitmo: "CLIMAX", tiempoRoundSeg: 99 },
+      ],
+    },
   ],
 };
 
@@ -528,10 +737,13 @@ const RANGOS_CAMPO_BALANCE = {
   distMinSaltoAcercarse: [40, 960],
   probSaltoAcercarse: [0, 1],
   telegraphMs: [300, 600],
+  telegraphMinMs: [300, 600],
   telegraphEspecialMinMs: [300, 1500],
   capitulo: [1, 10],
   roundsParaGanar: [1, 5],
+  tiempoRoundSeg: [30, 120],
   hp: [1, 10000],
+  hpOverride: [1, 10000],
   escalaX: [0.9, 1.1],
   escalaY: [0.9, 1.1],
   anchoTorso: [18, 56],
@@ -574,6 +786,32 @@ const RANGOS_CAMPO_BALANCE = {
   energiaAlRecibirFase2: [0, 1000],
   probEspecialFase2: [0, 1],
   probCadenaPunoPatada: [0, 1],
+  factorTelegraphFase2: [0.5, 1],
+  transicionFase2MaxMs: [400, 1200],
+  intervaloEspecialDobleMs: [600, 3000],
+  probEspecialDobleFase2: [0, 1],
+  probDashFase2: [0, 1],
+  dashFase2Velocidad: [250, 1000],
+  dashFase2DuracionMs: [80, 500],
+  dashFase2RecoveryMs: [120, 600],
+  distanciaPx: [40, 500],
+  duracionMs: [50, 600],
+  recoveryMs: [50, 800],
+  iframesMs: [0, 300],
+  cooldownMs: [0, 5000],
+  ventanaDobleToqueMs: [80, 600],
+  distanciaMaxAtravesarPx: [40, 400],
+  victoriaPorCapitulo: [1, 10000],
+  bonoPerfect: [0, 10000],
+  nivelMax: [1, 10],
+  costes: [1, 100000],
+  vidaPorNivel: [1, 200],
+  danoPctPorNivel: [0.01, 1],
+  energiaPctPorNivel: [0.01, 1],
+  coste: [1, 100000],
+  energiaInicialPct: [0.05, 1],
+  probLetreroObservacion: [0.05, 1],
+  premioCreditos: [0, 10000],
 };
 
 function esObjetoPlano(valor) {
@@ -624,6 +862,23 @@ function validarNodoBalance(datosNodo, defectoNodo, rutaBase) {
         resultado[clave] = clonarProfundo(defVal);
       } else {
         resultado[clave] = defVal.map((itemDef, idx) => {
+          if (typeof itemDef === "number") {
+            const subRutaNum = `${ruta}[${idx}]`;
+            const itemNum = val[idx];
+            const rangoElem = RANGOS_CAMPO_BALANCE[clave];
+            const numValido =
+              typeof itemNum === "number" &&
+              Number.isFinite(itemNum) &&
+              Number.isInteger(itemNum) &&
+              (!rangoElem || (itemNum >= rangoElem[0] && itemNum <= rangoElem[1]));
+            if (!numValido) {
+              console.warn(
+                `[Balance] Valor inválido o fuera de rango en "${subRutaNum}" (${JSON.stringify(itemNum)}): usando valor por defecto (${itemDef}).`
+              );
+              return itemDef;
+            }
+            return itemNum;
+          }
           const itemDatos =
             (itemDef && itemDef.id && val.find((x) => esObjetoPlano(x) && x.id === itemDef.id)) ||
             val[idx];
@@ -664,7 +919,11 @@ function validarNodoBalance(datosNodo, defectoNodo, rutaBase) {
         clave === "MAX_ROUNDS" ||
         clave === "capitulo" ||
         clave === "roundsParaGanar" ||
-        clave === "reaparicionesMaxRound";
+        clave === "reaparicionesMaxRound" ||
+        clave === "nivelMax" ||
+        clave === "bonoPerfect" ||
+        clave === "coste" ||
+        clave === "premioCreditos";
       const tipoValido = typeof val === "number" && Number.isFinite(val);
       const enteroValido = !requiereEntero || Number.isInteger(val);
       const enRango = !rango || (val >= rango[0] && val <= rango[1]);
@@ -697,13 +956,25 @@ function validarNodoBalance(datosNodo, defectoNodo, rutaBase) {
       const dificultadesValidas = ["facil", "normal", "dificil"];
       const esCampoDificultad = clave === "dificultad" || clave === "perfilIA";
       const esColorHex = clave === "primario" || clave === "secundario";
-      const maxLargo = clave === "fraseEntrada" ? 180 : 48;
+      const permiteVacio = clave === "desbloqueaHabilidad" || clave === "subtitulo";
+      const maxLargo =
+        clave === "fraseEntrada" ||
+        clave === "mecanicaEnsena" ||
+        clave === "queExige" ||
+        clave === "pista" ||
+        clave === "condicion" ||
+        clave === "archivoTitulo" ||
+        clave === "archivoTexto" ||
+        clave === "archivoTip"
+          ? 320
+          : 64;
+      const valorTexto = val === null && permiteVacio ? "" : val;
       const cadenaValida =
-        typeof val === "string" &&
-        val.trim().length > 0 &&
-        val.length <= maxLargo &&
-        (!esCampoDificultad || dificultadesValidas.indexOf(val) !== -1) &&
-        (!esColorHex || /^#[0-9a-fA-F]{6}$/.test(val.trim()));
+        typeof valorTexto === "string" &&
+        (permiteVacio || valorTexto.trim().length > 0) &&
+        valorTexto.length <= maxLargo &&
+        (!esCampoDificultad || dificultadesValidas.indexOf(valorTexto) !== -1) &&
+        (!esColorHex || /^#[0-9a-fA-F]{6}$/.test(valorTexto.trim()));
 
       if (!cadenaValida) {
         console.warn(
@@ -711,7 +982,7 @@ function validarNodoBalance(datosNodo, defectoNodo, rutaBase) {
         );
         resultado[clave] = defVal;
       } else {
-        resultado[clave] = esColorHex ? val.trim().toLowerCase() : val.trim();
+        resultado[clave] = esColorHex ? valorTexto.trim().toLowerCase() : valorTexto.trim();
       }
       return;
     }
@@ -720,6 +991,49 @@ function validarNodoBalance(datosNodo, defectoNodo, rutaBase) {
   });
 
   return resultado;
+}
+
+function hexARGB(hex) {
+  if (typeof hex !== "string" || !/^#[0-9a-fA-F]{6}$/.test(hex.trim())) return null;
+  const h = hex.trim().slice(1);
+  return {
+    r: parseInt(h.slice(0, 2), 16),
+    g: parseInt(h.slice(2, 4), 16),
+    b: parseInt(h.slice(4, 6), 16),
+  };
+}
+
+function distanciaRGBHex(hexA, hexB) {
+  const a = hexARGB(hexA);
+  const b = hexARGB(hexB);
+  if (!a || !b) return 0;
+  const dr = a.r - b.r;
+  const dg = a.g - b.g;
+  const db = a.b - b.b;
+  return Math.sqrt(dr * dr + dg * dg + db * db);
+}
+
+function invertirColorHex(hex) {
+  const rgb = hexARGB(hex);
+  if (!rgb) return "#ff0f00";
+  const aHex = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+  return `#${aHex(255 - rgb.r)}${aHex(255 - rgb.g)}${aHex(255 - rgb.b)}`;
+}
+
+function luminanciaRelativaHex(hex) {
+  const rgb = hexARGB(hex);
+  if (!rgb) return 0;
+  const canal = (v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * canal(rgb.r) + 0.7152 * canal(rgb.g) + 0.0722 * canal(rgb.b);
+}
+
+function ratioContrasteWCAG(hexA, hexB) {
+  const l1 = luminanciaRelativaHex(hexA);
+  const l2 = luminanciaRelativaHex(hexB);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
 function validarBalance(datos) {
@@ -738,6 +1052,69 @@ function validarBalance(datos) {
     validado.MAX_ROUNDS = BALANCE_POR_DEFECTO.MAX_ROUNDS;
   }
 
+  // Verificar contraste WCAG (>= 4.5 contra fondo #090514) y distancia RGB mínima (>= 90)
+  // de TODAS las paletas de KAI (incluida la base CIAN-RYU) frente a TODOS los rivales,
+  // el dorado reservado (#ffd600), su propia inversa (SOMBRA-KAI) y entre las propias paletas de KAI.
+  if (Array.isArray(validado.paletasKAI)) {
+    const minDist = 90;
+    const minContrasteWCAG = 4.5;
+    const fondoArenaHex = "#090514";
+    const coloresBloqueados = [{ nombre: "DORADO_ENERGIA", hex: "#ffd600" }];
+    if (Array.isArray(validado.rivales)) {
+      validado.rivales.forEach((r) => {
+        if (r && r.colores && r.colores.primario) {
+          coloresBloqueados.push({ nombre: r.nombre || r.id, hex: r.colores.primario });
+        }
+      });
+    }
+
+    const paletasAceptadas = [];
+    validado.paletasKAI = validado.paletasKAI.map((pal, idx) => {
+      const defPal =
+        BALANCE_POR_DEFECTO.paletasKAI.find((p) => p.id === pal.id) ||
+        BALANCE_POR_DEFECTO.paletasKAI[idx] ||
+        BALANCE_POR_DEFECTO.paletasKAI[0];
+      const inversa = invertirColorHex(pal.primario);
+      const ratioFondo = ratioContrasteWCAG(pal.primario, fondoArenaHex);
+      let conflicto = null;
+
+      if (ratioFondo < minContrasteWCAG) {
+        conflicto = `fondo ${fondoArenaHex} (contraste WCAG ${ratioFondo.toFixed(2)} < ${minContrasteWCAG})`;
+      } else if (distanciaRGBHex(pal.primario, inversa) < minDist) {
+        conflicto = "SOMBRA-KAI (inversa)";
+      } else {
+        for (let i = 0; i < coloresBloqueados.length; i++) {
+          const ref = coloresBloqueados[i];
+          if (distanciaRGBHex(pal.primario, ref.hex) < minDist) {
+            conflicto = `${ref.nombre} (${ref.hex})`;
+            break;
+          }
+        }
+      }
+
+      if (!conflicto) {
+        for (let i = 0; i < paletasAceptadas.length; i++) {
+          const otra = paletasAceptadas[i];
+          if (distanciaRGBHex(pal.primario, otra.primario) < minDist) {
+            conflicto = `paleta KAI "${otra.id}" (${otra.primario})`;
+            break;
+          }
+        }
+      }
+
+      if (conflicto) {
+        console.warn(
+          `[Balance] Paleta KAI "${pal.id}" (${pal.primario}) inválida frente a ${conflicto}: restaurando valor por defecto (${defPal.primario}).`
+        );
+        const respaldo = clonarProfundo(defPal);
+        paletasAceptadas.push(respaldo);
+        return respaldo;
+      }
+      paletasAceptadas.push(pal);
+      return pal;
+    });
+  }
+
   return validado;
 }
 
@@ -752,7 +1129,7 @@ function aplicarBalance(datos) {
   const fuente = esObjetoPlano(datos) ? datos : BALANCE_POR_DEFECTO;
 
   Object.keys(fuente).forEach((clave) => {
-    if (clave === "rivales" || clave === "CAPITULOS") return;
+    if (clave === "rivales" || clave === "capitulos" || clave === "CAPITULOS") return;
     const valor = fuente[clave];
     if (esObjetoPlano(valor)) {
       if (!esObjetoPlano(CONFIG_JUEGO[clave])) {
@@ -785,13 +1162,722 @@ function aplicarBalance(datos) {
     });
   }
 
-  if (Array.isArray(fuente.CAPITULOS)) {
-    CONFIG_JUEGO.CAPITULOS = clonarProfundo(fuente.CAPITULOS);
+  const listaCaps = Array.isArray(fuente.capitulos)
+    ? fuente.capitulos
+    : Array.isArray(fuente.CAPITULOS)
+    ? fuente.CAPITULOS
+    : null;
+  if (listaCaps) {
+    CONFIG_JUEGO.CAPITULOS = clonarProfundo(listaCaps);
   }
+}
+
+function obtenerEncuentroArcade(capituloNum, indiceEncuentro) {
+  const cap =
+    CONFIG_JUEGO.CAPITULOS.find((c) => c.capitulo === capituloNum) ||
+    CONFIG_JUEGO.CAPITULOS[0];
+  if (!cap || !Array.isArray(cap.encuentros) || cap.encuentros.length === 0) {
+    return null;
+  }
+  const idx = Math.min(Math.max(0, indiceEncuentro || 0), cap.encuentros.length - 1);
+  const enc = cap.encuentros[idx];
+  const rivalBase =
+    CONFIG_JUEGO.RIVALES.find((r) => r.id === enc.rivalId) || CONFIG_JUEGO.RIVALES[0];
+  const rival = clonarProfundo(rivalBase);
+  rival.etiqueta = enc.etiqueta || rival.etiqueta;
+  rival.rolRitmo = enc.rolRitmo || "COMBATE";
+  rival.tiempoRoundSeg =
+    typeof enc.tiempoRoundSeg === "number" ? enc.tiempoRoundSeg : CONFIG_JUEGO.TIEMPO_ROUND;
+  if (typeof enc.hpOverride === "number" && enc.hpOverride > 0) {
+    rival.hp = enc.hpOverride;
+    rival.rasgos.factorVida = Number((enc.hpOverride / CONFIG_JUEGO.VIDA_MAX).toFixed(4));
+  }
+
+  const esUltimoDelCapitulo = idx >= cap.encuentros.length - 1;
+  const maxCap = CONFIG_JUEGO.CAPITULOS[CONFIG_JUEGO.CAPITULOS.length - 1].capitulo;
+  const esUltimoDelArcade = esUltimoDelCapitulo && cap.capitulo >= maxCap;
+
+  return {
+    capitulo: cap,
+    encuentro: enc,
+    indiceEncuentro: idx,
+    totalEncuentrosCap: cap.encuentros.length,
+    rival,
+    esUltimoDelCapitulo,
+    esUltimoDelArcade,
+  };
 }
 
 // Inicializar CONFIG_JUEGO con los valores por defecto antes de arrancar Phaser
 aplicarBalance(BALANCE_POR_DEFECTO);
+
+// ============================================================================
+// 1B. PERSISTENCIA DE PROGRESO EN localStorage ("neonKombat.progreso.v1")
+// Solo progreso de juego; sin datos personales ni telemetría. Con respaldo RAM.
+// ============================================================================
+const CLAVE_PROGRESO_STORAGE = "neonKombat.progreso.v1";
+const CLAVE_PROGRESO_DEBUG_V3 = "neonKombat.progreso.debug.v3";
+const CLAVE_PROGRESO_DEBUG_STORAGE = "neonKombat.progreso.debug.v4";
+const ORDEN_RANGO_ARCADE = { S: 5, A: 4, B: 3, C: 2, D: 1 };
+
+function obtenerClaveProgresoStorage() {
+  return esModoDebug() ? CLAVE_PROGRESO_DEBUG_STORAGE : CLAVE_PROGRESO_STORAGE;
+}
+
+function crearRecordVacio() {
+  return { rango: null, tiempoSeg: null };
+}
+
+function crearProgresoLimpio() {
+  return {
+    version: 4,
+    // Macro bucle permanente (se conserva al hacer NUEVO ARCADE)
+    creditos: 0,
+    habilidades: {
+      dash: false,
+    },
+    mejoras: {
+      vida: 0,
+      dano: 0,
+      energia: 0,
+    },
+    records: {
+      sinMejoras: crearRecordVacio(),
+      conMejoras: crearRecordVacio(),
+    },
+    secretosEncontrados: [],
+    paletaKAI: "cian",
+    // Estado de la corrida actual de la escalera (se reinicia en NUEVO ARCADE)
+    enCurso: false,
+    corrida: {
+      iniciada: false,
+      usaMejoras: true,
+      recargaTactica: false,
+      letreroMostradoCap2: false,
+    },
+    capituloActual: 1,
+    indiceEncuentro: 0,
+    capitulosCompletados: [],
+    estadisticasArcade: {
+      golpesJugador: 0,
+      golpesCPU: 0,
+      golpesBloqueadosJugador: 0,
+      especialesJugador: 0,
+      danoJugador: 0,
+      danoCPU: 0,
+      comboMaxJugador: 0,
+    },
+    historialArcade: [],
+  };
+}
+
+class GestorProgreso {
+  constructor() {
+    this.datos = crearProgresoLimpio();
+    this.usandoMemoria = false;
+    this.cargar();
+  }
+
+  normalizarRecord(nodo) {
+    const rangosValidos = ["S", "A", "B", "C", "D"];
+    if (!esObjetoPlano(nodo)) return crearRecordVacio();
+    const rango =
+      typeof nodo.rango === "string" && rangosValidos.indexOf(nodo.rango) !== -1
+        ? nodo.rango
+        : null;
+    const tiempoSeg =
+      typeof nodo.tiempoSeg === "number" && Number.isFinite(nodo.tiempoSeg) && nodo.tiempoSeg > 0
+        ? Math.round(nodo.tiempoSeg)
+        : null;
+    if (!rango || !tiempoSeg) return crearRecordVacio();
+    return { rango, tiempoSeg };
+  }
+
+  validarEsquema(crudo) {
+    if (
+      !esObjetoPlano(crudo) ||
+      (crudo.version !== 1 && crudo.version !== 2 && crudo.version !== 3 && crudo.version !== 4)
+    ) {
+      return null;
+    }
+    const base = crearProgresoLimpio();
+    if (
+      typeof crudo.creditos !== "number" ||
+      !Number.isFinite(crudo.creditos) ||
+      crudo.creditos < 0 ||
+      typeof crudo.capituloActual !== "number" ||
+      !Number.isInteger(crudo.capituloActual) ||
+      crudo.capituloActual < 1 ||
+      typeof crudo.indiceEncuentro !== "number" ||
+      !Number.isInteger(crudo.indiceEncuentro) ||
+      crudo.indiceEncuentro < 0
+    ) {
+      return null;
+    }
+
+    const nivelMax =
+      (CONFIG_JUEGO.economia &&
+        CONFIG_JUEGO.economia.mejoras &&
+        CONFIG_JUEGO.economia.mejoras.nivelMax) ||
+      3;
+    const clampNivel = (v) =>
+      Number.isInteger(v) && v >= 0 ? Math.min(nivelMax, v) : 0;
+
+    // Mejoras permanentes por rama (v3/v4) o migradas desde v1/v2
+    const mejorasRaw = esObjetoPlano(crudo.mejoras) ? crudo.mejoras : {};
+    const mejoras = {
+      vida: clampNivel(mejorasRaw.vida),
+      dano: clampNivel(mejorasRaw.dano),
+      energia: clampNivel(mejorasRaw.energia),
+    };
+
+    // Récords separados sinMejoras / conMejoras (con migración desde v2 mejorRango/mejorTiempoSeg)
+    let recSin = crearRecordVacio();
+    let recCon = crearRecordVacio();
+    if ((crudo.version === 3 || crudo.version === 4) && esObjetoPlano(crudo.records)) {
+      recSin = this.normalizarRecord(crudo.records.sinMejoras);
+      recCon = this.normalizarRecord(crudo.records.conMejoras);
+    } else if (crudo.version === 2 && crudo.arcadeCompletado) {
+      recSin = this.normalizarRecord({
+        rango: crudo.mejorRango,
+        tiempoSeg: crudo.mejorTiempoSeg,
+      });
+    }
+
+    const historial = Array.isArray(crudo.historialArcade) ? crudo.historialArcade : [];
+    const yaAvanzoEscalera =
+      Boolean(crudo.enCurso) &&
+      (crudo.capituloActual > 1 || crudo.indiceEncuentro > 0 || historial.length > 0);
+    const corridaRaw = esObjetoPlano(crudo.corrida) ? crudo.corrida : {};
+    const usaMejoras =
+      typeof corridaRaw.usaMejoras === "boolean" ? corridaRaw.usaMejoras : true;
+
+    // Migración de secretosDescubiertos (v1..v3) -> secretosEncontrados (v4)
+    const listaSecretosRaw = Array.isArray(crudo.secretosEncontrados)
+      ? crudo.secretosEncontrados
+      : Array.isArray(crudo.secretosDescubiertos)
+      ? crudo.secretosDescubiertos
+      : [];
+    const secretosUnicos = [];
+    listaSecretosRaw.forEach((s) => {
+      if (typeof s === "string" && s.trim() && secretosUnicos.indexOf(s.trim()) === -1) {
+        secretosUnicos.push(s.trim());
+      }
+    });
+
+    const paletasValidas = (CONFIG_JUEGO.paletasKAI || BALANCE_POR_DEFECTO.paletasKAI).map(
+      (p) => p.id
+    );
+    const paletaKAI =
+      typeof crudo.paletaKAI === "string" && paletasValidas.indexOf(crudo.paletaKAI) !== -1
+        ? crudo.paletaKAI
+        : "cian";
+
+    // Migración automática v1 -> v2 -> v3 -> v4 sin descartar el progreso del jugador
+    return {
+      ...base,
+      version: 4,
+      creditos: Math.floor(crudo.creditos),
+      habilidades: {
+        dash: Boolean(crudo.habilidades && crudo.habilidades.dash),
+      },
+      mejoras,
+      records: {
+        sinMejoras: recSin,
+        conMejoras: recCon,
+      },
+      secretosEncontrados: secretosUnicos,
+      paletaKAI,
+      enCurso: Boolean(crudo.enCurso),
+      corrida: {
+        iniciada:
+          typeof corridaRaw.iniciada === "boolean" ? corridaRaw.iniciada : yaAvanzoEscalera,
+        usaMejoras,
+        recargaTactica: usaMejoras ? Boolean(corridaRaw.recargaTactica) : false,
+        letreroMostradoCap2: Boolean(corridaRaw.letreroMostradoCap2),
+      },
+      capituloActual: crudo.capituloActual,
+      indiceEncuentro: crudo.indiceEncuentro,
+      capitulosCompletados: Array.isArray(crudo.capitulosCompletados)
+        ? crudo.capitulosCompletados.filter((n) => Number.isInteger(n) && n >= 1)
+        : [],
+      estadisticasArcade: {
+        ...base.estadisticasArcade,
+        ...(esObjetoPlano(crudo.estadisticasArcade) ? crudo.estadisticasArcade : {}),
+      },
+      historialArcade: historial,
+    };
+  }
+
+  cargar() {
+    try {
+      if (typeof window === "undefined" || !window.localStorage) {
+        this.usandoMemoria = true;
+        this.datos = crearProgresoLimpio();
+        return this.datos;
+      }
+      const claveStorage = obtenerClaveProgresoStorage();
+      let texto = window.localStorage.getItem(claveStorage);
+      let migradoDesdeDebugV3 = false;
+      // En modo debug, migrar automáticamente desde la clave aislada v3 -> v4 si existe
+      if (!texto && esModoDebug()) {
+        const textoDebugV3 = window.localStorage.getItem(CLAVE_PROGRESO_DEBUG_V3);
+        if (textoDebugV3) {
+          texto = textoDebugV3;
+          migradoDesdeDebugV3 = true;
+        }
+      }
+      if (!texto) {
+        this.datos = crearProgresoLimpio();
+        return this.datos;
+      }
+      const parsed = JSON.parse(texto);
+      const requiereMigracion =
+        migradoDesdeDebugV3 ||
+        (esObjetoPlano(parsed) &&
+          (parsed.version === 1 || parsed.version === 2 || parsed.version === 3));
+      const validado = this.validarEsquema(parsed);
+      if (!validado) {
+        console.warn(
+          `[Progreso] Datos corruptos o versión incompatible en ${claveStorage}. Se descartan y se inicia limpio.`
+        );
+        this.datos = crearProgresoLimpio();
+        this.guardar();
+        return this.datos;
+      }
+      this.datos = validado;
+      if (requiereMigracion) {
+        this.guardar();
+        if (migradoDesdeDebugV3) {
+          try {
+            window.localStorage.removeItem(CLAVE_PROGRESO_DEBUG_V3);
+          } catch (e) {
+            // Ignorar error de limpieza de clave antigua
+          }
+        }
+      }
+      return this.datos;
+    } catch (e) {
+      console.warn(
+        "[Progreso] Error leyendo neonKombat.progreso.v1 (corrupto o localStorage bloqueado). Usando respaldo en memoria limpio."
+      );
+      this.usandoMemoria = true;
+      this.datos = crearProgresoLimpio();
+      return this.datos;
+    }
+  }
+
+  guardar() {
+    if (this.usandoMemoria) return false;
+    try {
+      if (typeof window !== "undefined" && window.localStorage) {
+        window.localStorage.setItem(obtenerClaveProgresoStorage(), JSON.stringify(this.datos));
+        return true;
+      }
+    } catch (e) {
+      this.usandoMemoria = true;
+      console.warn("[Progreso] No se pudo escribir en localStorage; continuando con respaldo en memoria.");
+    }
+    return false;
+  }
+
+  tieneProgresoGuardado() {
+    return Boolean(this.datos.enCurso);
+  }
+
+  tieneAlgunRecord() {
+    const r = this.datos.records;
+    return Boolean(
+      (r && r.sinMejoras && r.sinMejoras.rango) || (r && r.conMejoras && r.conMejoras.rango)
+    );
+  }
+
+  tieneDatosPermanentes() {
+    const m = this.datos.mejoras || { vida: 0, dano: 0, energia: 0 };
+    return Boolean(
+      this.datos.enCurso ||
+        this.datos.creditos > 0 ||
+        (this.datos.habilidades && this.datos.habilidades.dash) ||
+        m.vida > 0 ||
+        m.dano > 0 ||
+        m.energia > 0 ||
+        (this.datos.secretosEncontrados && this.datos.secretosEncontrados.length > 0) ||
+        this.tieneAlgunRecord()
+    );
+  }
+
+  configurarModoCorrida(usaMejoras) {
+    const permitir = Boolean(usaMejoras);
+    this.datos.corrida.usaMejoras = permitir;
+    this.datos.corrida.iniciada = true;
+    if (!permitir) {
+      this.datos.corrida.recargaTactica = false;
+    }
+    this.guardar();
+    return this.datos;
+  }
+
+  reiniciarArcade(usaMejoras = true) {
+    // Macro bucle permanente: conservar créditos, Dash, mejoras, récords, secretos y paleta
+    const creditosPrev = this.datos.creditos || 0;
+    const habilidadesPrev = clonarProfundo(this.datos.habilidades || { dash: false });
+    const mejorasPrev = clonarProfundo(this.datos.mejoras || { vida: 0, dano: 0, energia: 0 });
+    const recordsPrev = clonarProfundo(
+      this.datos.records || {
+        sinMejoras: crearRecordVacio(),
+        conMejoras: crearRecordVacio(),
+      }
+    );
+    const secretosPrev = clonarProfundo(this.datos.secretosEncontrados || []);
+    const paletaPrev = this.datos.paletaKAI || "cian";
+    const permitir = Boolean(usaMejoras);
+
+    this.datos = crearProgresoLimpio();
+    this.datos.creditos = creditosPrev;
+    this.datos.habilidades = habilidadesPrev;
+    this.datos.mejoras = mejorasPrev;
+    this.datos.records = recordsPrev;
+    this.datos.secretosEncontrados = secretosPrev;
+    this.datos.paletaKAI = paletaPrev;
+    this.datos.enCurso = true;
+    this.datos.corrida = {
+      iniciada: true,
+      usaMejoras: permitir,
+      recargaTactica: false,
+      letreroMostradoCap2: false,
+    };
+    this.guardar();
+    return this.datos;
+  }
+
+  obtenerListaSecretos() {
+    return Array.isArray(CONFIG_JUEGO.secretos) && CONFIG_JUEGO.secretos.length > 0
+      ? CONFIG_JUEGO.secretos
+      : BALANCE_POR_DEFECTO.secretos;
+  }
+
+  tieneSecreto(idSecreto) {
+    return (
+      Array.isArray(this.datos.secretosEncontrados) &&
+      this.datos.secretosEncontrados.indexOf(idSecreto) !== -1
+    );
+  }
+
+  registrarSecreto(idSecreto) {
+    const lista = this.obtenerListaSecretos();
+    const secreto = lista.find((s) => s.id === idSecreto);
+    if (!secreto) {
+      return { nuevo: false, motivo: "inexistente" };
+    }
+    if (this.tieneSecreto(idSecreto)) {
+      return {
+        nuevo: false,
+        motivo: "ya_encontrado",
+        secreto,
+        totalEncontrados: this.datos.secretosEncontrados.length,
+        totalSecretos: lista.length,
+      };
+    }
+
+    this.datos.secretosEncontrados.push(idSecreto);
+    this.datos.creditos += secreto.premioCreditos || 0;
+    this.guardar();
+
+    return {
+      nuevo: true,
+      secreto,
+      creditosGanados: secreto.premioCreditos || 0,
+      totalEncontrados: this.datos.secretosEncontrados.length,
+      totalSecretos: lista.length,
+    };
+  }
+
+  obtenerPaletasDesbloqueadas() {
+    const todas =
+      Array.isArray(CONFIG_JUEGO.paletasKAI) && CONFIG_JUEGO.paletasKAI.length > 0
+        ? CONFIG_JUEGO.paletasKAI
+        : BALANCE_POR_DEFECTO.paletasKAI;
+    const listaSecretos = this.obtenerListaSecretos();
+    const paletasGanadas = new Set();
+    listaSecretos.forEach((s) => {
+      if (this.tieneSecreto(s.id) && s.premioPaleta) {
+        paletasGanadas.add(s.premioPaleta);
+      }
+    });
+    return todas.filter((p) => p.esBase || paletasGanadas.has(p.id));
+  }
+
+  seleccionarPaletaKAI(paletaId) {
+    const desbloqueadas = this.obtenerPaletasDesbloqueadas();
+    const encontrada = desbloqueadas.find((p) => p.id === paletaId);
+    if (!encontrada) return false;
+    this.datos.paletaKAI = encontrada.id;
+    this.guardar();
+    return true;
+  }
+
+  obtenerPaletaKAIActual() {
+    const desbloqueadas = this.obtenerPaletasDesbloqueadas();
+    const actual =
+      desbloqueadas.find((p) => p.id === this.datos.paletaKAI) || desbloqueadas[0];
+    return {
+      ...actual,
+      primarioNum: hexANumero(actual.primario, 0x00f0ff),
+      secundarioNum: hexANumero(actual.secundario, 0x0066ff),
+    };
+  }
+
+  borrarTodoElProgreso() {
+    this.datos = crearProgresoLimpio();
+    this.guardar();
+    return this.datos;
+  }
+
+  sumarCreditosDebug(cantidad = 100) {
+    if (!esModoDebug()) return this.datos.creditos;
+    const extra = Math.max(0, Math.floor(cantidad));
+    this.datos.creditos += extra;
+    this.guardar();
+    return this.datos.creditos;
+  }
+
+  registrarRecordArcade(rangoGlobal, tiempoTotalSeg) {
+    const categoria =
+      this.datos.corrida && this.datos.corrida.usaMejoras === false
+        ? "sinMejoras"
+        : "conMejoras";
+    const bucketActual = this.datos.records[categoria] || crearRecordVacio();
+
+    // Con ?debug=1 activo NUNCA se guardan récords ni se anuncia nuevo récord
+    if (esModoDebug()) {
+      return {
+        esNuevoRecord: false,
+        modoDebug: true,
+        categoria,
+        mejorRango: bucketActual.rango,
+        mejorTiempoSeg: bucketActual.tiempoSeg,
+      };
+    }
+
+    const tiempo = Math.max(1, Math.round(tiempoTotalSeg || 1));
+    const ordenNuevo = ORDEN_RANGO_ARCADE[rangoGlobal] || 1;
+    const ordenPrevio = bucketActual.rango ? ORDEN_RANGO_ARCADE[bucketActual.rango] || 0 : 0;
+    const tiempoPrevio = bucketActual.tiempoSeg;
+
+    const esNuevoRecord =
+      !bucketActual.rango ||
+      ordenNuevo > ordenPrevio ||
+      (ordenNuevo === ordenPrevio && (tiempoPrevio === null || tiempo < tiempoPrevio));
+
+    if (ordenNuevo > ordenPrevio || !bucketActual.rango) {
+      bucketActual.rango = rangoGlobal;
+    }
+    if (tiempoPrevio === null || tiempo < tiempoPrevio) {
+      bucketActual.tiempoSeg = tiempo;
+    }
+
+    this.datos.records[categoria] = bucketActual;
+    this.guardar();
+    return {
+      esNuevoRecord,
+      modoDebug: false,
+      categoria,
+      mejorRango: bucketActual.rango,
+      mejorTiempoSeg: bucketActual.tiempoSeg,
+    };
+  }
+
+  obtenerCosteMejora(nivelActual) {
+    const conf =
+      (CONFIG_JUEGO.economia && CONFIG_JUEGO.economia.mejoras) ||
+      BALANCE_POR_DEFECTO.economia.mejoras;
+    const nivelMax = conf.nivelMax || 3;
+    if (nivelActual >= nivelMax) return null;
+    const costes = Array.isArray(conf.costes) ? conf.costes : [100, 283, 520];
+    return typeof costes[nivelActual] === "number"
+      ? costes[nivelActual]
+      : Math.round(100 * Math.pow(nivelActual + 1, 1.5));
+  }
+
+  comprarMejora(rama) {
+    const ramasValidas = ["vida", "dano", "energia"];
+    if (ramasValidas.indexOf(rama) === -1) {
+      return { ok: false, motivo: "rama_invalida" };
+    }
+    if (!this.datos.corrida || this.datos.corrida.usaMejoras === false) {
+      return { ok: false, motivo: "corrida_pura" };
+    }
+    const conf =
+      (CONFIG_JUEGO.economia && CONFIG_JUEGO.economia.mejoras) ||
+      BALANCE_POR_DEFECTO.economia.mejoras;
+    const nivelMax = conf.nivelMax || 3;
+    const nivelActual = (this.datos.mejoras && this.datos.mejoras[rama]) || 0;
+    if (nivelActual >= nivelMax) {
+      return { ok: false, motivo: "nivel_max", nivelActual };
+    }
+    const coste = this.obtenerCosteMejora(nivelActual);
+    if (this.datos.creditos < coste) {
+      return { ok: false, motivo: "sin_creditos", coste, creditos: this.datos.creditos };
+    }
+
+    this.datos.creditos -= coste;
+    this.datos.mejoras[rama] = nivelActual + 1;
+    this.guardar();
+    return {
+      ok: true,
+      rama,
+      nuevoNivel: this.datos.mejoras[rama],
+      coste,
+      creditosRestantes: this.datos.creditos,
+    };
+  }
+
+  comprarRecargaTactica() {
+    if (!this.datos.corrida || this.datos.corrida.usaMejoras === false) {
+      return { ok: false, motivo: "corrida_pura" };
+    }
+    if (this.datos.corrida.recargaTactica) {
+      return { ok: false, motivo: "ya_activa" };
+    }
+    const conf =
+      (CONFIG_JUEGO.economia &&
+        CONFIG_JUEGO.economia.consumibles &&
+        CONFIG_JUEGO.economia.consumibles.recargaTactica) ||
+      BALANCE_POR_DEFECTO.economia.consumibles.recargaTactica;
+    const coste = conf.coste || 60;
+    if (this.datos.creditos < coste) {
+      return { ok: false, motivo: "sin_creditos", coste, creditos: this.datos.creditos };
+    }
+
+    this.datos.creditos -= coste;
+    this.datos.corrida.recargaTactica = true;
+    this.guardar();
+    return {
+      ok: true,
+      coste,
+      creditosRestantes: this.datos.creditos,
+    };
+  }
+
+  obtenerModificadoresJugador(modo) {
+    const base = {
+      vidaMax: CONFIG_JUEGO.VIDA_MAX,
+      factorDano: 1,
+      factorEnergia: 1,
+      energiaInicial: 0,
+    };
+    if (modo !== "arcade" || !this.datos.corrida || this.datos.corrida.usaMejoras === false) {
+      return base;
+    }
+
+    const confMej =
+      (CONFIG_JUEGO.economia && CONFIG_JUEGO.economia.mejoras) ||
+      BALANCE_POR_DEFECTO.economia.mejoras;
+    const confRec =
+      (CONFIG_JUEGO.economia &&
+        CONFIG_JUEGO.economia.consumibles &&
+        CONFIG_JUEGO.economia.consumibles.recargaTactica) ||
+      BALANCE_POR_DEFECTO.economia.consumibles.recargaTactica;
+    const m = this.datos.mejoras || { vida: 0, dano: 0, energia: 0 };
+
+    return {
+      vidaMax: CONFIG_JUEGO.VIDA_MAX + (m.vida || 0) * (confMej.vidaPorNivel || 10),
+      factorDano: Number((1 + (m.dano || 0) * (confMej.danoPctPorNivel || 0.08)).toFixed(4)),
+      factorEnergia: Number(
+        (1 + (m.energia || 0) * (confMej.energiaPctPorNivel || 0.1)).toFixed(4)
+      ),
+      energiaInicial: this.datos.corrida.recargaTactica
+        ? Math.round(CONFIG_JUEGO.ENERGIA_MAX * (confRec.energiaInicialPct || 0.5))
+        : 0,
+    };
+  }
+
+  obtenerCreditosVictoriaCapitulo(capituloNum) {
+    const lista =
+      CONFIG_JUEGO.economia &&
+      CONFIG_JUEGO.economia.grifos &&
+      Array.isArray(CONFIG_JUEGO.economia.grifos.victoriaPorCapitulo)
+        ? CONFIG_JUEGO.economia.grifos.victoriaPorCapitulo
+        : [25, 40, 60];
+    const idx = Math.min(Math.max(0, (capituloNum || 1) - 1), lista.length - 1);
+    return lista[idx] || 25;
+  }
+
+  registrarVictoriaEncuentro(capituloNum, indiceEnc, registroHistorial, estadisticasDuelo, fuePerfect) {
+    // Los créditos escalan por capítulo desde balance.json y solo se ganan al vencer
+    const creditosVictoria = this.obtenerCreditosVictoriaCapitulo(capituloNum);
+    const bonoPerfConf =
+      CONFIG_JUEGO.economia &&
+      CONFIG_JUEGO.economia.grifos &&
+      typeof CONFIG_JUEGO.economia.grifos.bonoPerfect === "number"
+        ? CONFIG_JUEGO.economia.grifos.bonoPerfect
+        : 15;
+    const creditosPerfect = fuePerfect ? bonoPerfConf : 0;
+    const ganados = creditosVictoria + creditosPerfect;
+
+    this.datos.enCurso = true;
+    this.datos.corrida.iniciada = true;
+    // La recarga táctica se consume SOLO al ganar ese combate (si pierdes, se conserva para el reintento)
+    if (this.datos.corrida.recargaTactica) {
+      this.datos.corrida.recargaTactica = false;
+    }
+    this.datos.creditos += ganados;
+
+    const ac = this.datos.estadisticasArcade;
+    ac.golpesJugador += estadisticasDuelo.golpesJugador || 0;
+    ac.golpesCPU += estadisticasDuelo.golpesCPU || 0;
+    ac.golpesBloqueadosJugador += estadisticasDuelo.golpesBloqueadosJugador || 0;
+    ac.especialesJugador += estadisticasDuelo.especialesJugador || 0;
+    ac.danoJugador += estadisticasDuelo.danoJugador || 0;
+    ac.danoCPU += estadisticasDuelo.danoCPU || 0;
+    ac.comboMaxJugador = Math.max(ac.comboMaxJugador, estadisticasDuelo.comboMaxJugador || 0);
+
+    this.datos.historialArcade.push(registroHistorial);
+
+    const info = obtenerEncuentroArcade(capituloNum, indiceEnc);
+    if (info && !info.esUltimoDelCapitulo) {
+      this.datos.capituloActual = capituloNum;
+      this.datos.indiceEncuentro = indiceEnc + 1;
+    }
+
+    this.guardar();
+    return { creditosVictoria, creditosPerfect, ganados };
+  }
+
+  registrarCapituloCompletado(capituloConfig) {
+    const capNum = capituloConfig.capitulo;
+    const bono = capituloConfig.bonoCreditos || 0;
+    const yaCompletado = this.datos.capitulosCompletados.indexOf(capNum) !== -1;
+
+    if (!yaCompletado) {
+      this.datos.capitulosCompletados.push(capNum);
+    }
+    this.datos.creditos += bono;
+
+    let habilidadNueva = null;
+    if (capituloConfig.desbloqueaHabilidad) {
+      this.datos.habilidades[capituloConfig.desbloqueaHabilidad] = true;
+      habilidadNueva = capituloConfig.desbloqueaHabilidad;
+    }
+
+    const siguienteCap = CONFIG_JUEGO.CAPITULOS.find((c) => c.capitulo === capNum + 1);
+    if (siguienteCap) {
+      this.datos.capituloActual = siguienteCap.capitulo;
+      this.datos.indiceEncuentro = 0;
+      this.datos.enCurso = true;
+    } else {
+      // Torneo Arcade completado
+      this.datos.enCurso = false;
+      this.datos.capituloActual = 1;
+      this.datos.indiceEncuentro = 0;
+    }
+
+    this.guardar();
+    return { bono, habilidadNueva, haySiguienteCapitulo: Boolean(siguienteCap) };
+  }
+}
+
+const PROGRESO = new GestorProgreso();
 
 // ============================================================================
 // 2. SINTETIZADOR DE SONIDO Y BGM SYNTHWAVE (Web Audio API - Cero assets)
@@ -865,6 +1951,37 @@ const TEMAS_MUSICA = {
     gananciaBajo: 0.2,
     gananciaArp: 0.11,
     gananciaPad: 0.06,
+  },
+
+  // Jefe Fase 2 — PROTOCOLO OMEGA (~146 BPM, Mi menor / Frigio urgente)
+  jefe_fase2: {
+    bpm: 146,
+    bajo: [
+      40, 40, 52, 40, 41, 40, 52, 40, 40, 40, 52, 40, 43, 40, 47, 40,
+      36, 36, 48, 36, 38, 36, 48, 36, 36, 36, 48, 36, 40, 36, 43, 36,
+      38, 38, 50, 38, 40, 38, 50, 38, 38, 38, 50, 38, 41, 38, 45, 38,
+      35, 35, 47, 35, 36, 35, 47, 35, 35, 39, 43, 47, 45, 43, 41, 39,
+    ],
+    arpegio: [
+      64, 67, 71, 76, 71, 67, 65, 71, 64, 67, 71, 76, 77, 76, 71, 67,
+      60, 64, 67, 72, 67, 64, 62, 67, 60, 64, 67, 72, 74, 72, 67, 64,
+      62, 65, 69, 74, 69, 65, 64, 69, 62, 65, 69, 74, 76, 74, 69, 65,
+      59, 63, 67, 71, 74, 71, 67, 63, 59, 64, 67, 71, 75, 71, 67, 63,
+    ],
+    pad: {
+      0: [52, 59, 64],
+      16: [48, 55, 60],
+      32: [50, 57, 62],
+      48: [47, 54, 59],
+    },
+    bombo: [1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1],
+    caja: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0],
+    hihat: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1],
+    gananciaBombo: 0.46,
+    gananciaCaja: 0.25,
+    gananciaBajo: 0.23,
+    gananciaArp: 0.13,
+    gananciaPad: 0.05,
   },
 };
 
@@ -1210,7 +2327,7 @@ class GestorSonido {
         this.midiAFrec(notaArp) * pitch,
         tiempo,
         durPaso * 1.35,
-        this.temaActual === "combate" ? "square" : "triangle",
+        this.temaActual === "combate" || this.temaActual === "jefe_fase2" ? "square" : "triangle",
         conf.gananciaArp,
         2400
       );
@@ -1429,8 +2546,29 @@ class GestorSonido {
     this.reproducirTono(520, 880, 0.14, "square", 0.1);
   }
 
+  uiError() {
+    this.reproducirTono(190, 120, 0.09, "sawtooth", 0.12);
+    this.reproducirTono(150, 95, 0.11, "square", 0.09);
+  }
+
+  comprarMejora() {
+    this.reproducirTono(523, 784, 0.1, "triangle", 0.13);
+    this.reproducirTono(784, 1175, 0.16, "sine", 0.12);
+  }
+
+  secretoEncontrado() {
+    this.reproducirTono(587.33, 880, 0.12, "triangle", 0.14);
+    this.reproducirTono(880, 1318.5, 0.22, "sine", 0.13);
+    this.reproducirTono(1174.66, 1760, 0.28, "triangle", 0.1);
+  }
+
   salto() {
     this.reproducirTono(180, 420, 0.12, "sine", 0.08);
+  }
+
+  dash() {
+    this.reproducirTono(340, 920, 0.09, "triangle", 0.12);
+    this.reproducirRuido(0.08, 0.1, 1350);
   }
 
   ataqueAire(esPatada = false) {
@@ -1483,6 +2621,10 @@ class GestorSonido {
       // Carga doble de plasma (inconfundible frente a golpes normales)
       this.reproducirTono(420, 1280, 0.17, "sine", 0.12);
       this.reproducirTono(840, 1580, 0.14, "triangle", 0.1);
+    } else if (tipo === "dash") {
+      // Pulso corto ascendente para impulso/dash de VEX Fase 2
+      this.reproducirTono(220, 640, 0.09, "sawtooth", 0.12);
+      this.reproducirRuido(0.08, 0.1, 1100);
     } else if (tipo === "kick") {
       // Barrido grave y pesado para patada
       this.reproducirTono(270, 510, 0.11, "sawtooth", 0.12);
@@ -1584,6 +2726,107 @@ function transicionarAEscena(scene, destino, datos = {}, duracionMs = 320) {
   setTimeout(cambiar, duracionMs + 100);
 }
 
+/**
+ * Overlay neón con fade al descubrir un secreto.
+ * - compacto: true  -> aviso discreto en la parte superior (no tapa el combate en FightScene).
+ * - compacto: false -> banner completo con partículas y SFX (en Menú, Valle o fin de round).
+ */
+function mostrarOverlaySecreto(scene, secreto, totalEnc, totalSec, opciones = {}) {
+  if (!scene || !scene.add || !secreto) return null;
+  const { ANCHO } = CONFIG_JUEGO;
+  const compacto = Boolean(opciones.compacto);
+  const cont = scene.add.container(ANCHO / 2, compacto ? 94 : 138).setDepth(82).setAlpha(0);
+
+  if (compacto) {
+    const fondo = scene.add
+      .rectangle(0, 0, 390, 42, 0x0e0a1a, 0.92)
+      .setStrokeStyle(2, 0x00f0ff, 0.95);
+    const txt = scene.add
+      .text(0, 0, `★ SECRETO ENCONTRADO ${totalEnc}/${totalSec}: ${secreto.nombre} ★`, {
+        fontFamily: "sans-serif",
+        fontSize: "12px",
+        fontStyle: "bold",
+        color: "#ffd600",
+      })
+      .setOrigin(0.5);
+    cont.add([fondo, txt]);
+  } else {
+    const fondo = scene.add
+      .rectangle(0, 0, 560, 92, 0x110a24, 0.96)
+      .setStrokeStyle(2.5, 0xffd600, 0.98);
+    const tit = scene.add
+      .text(0, -24, `★ SECRETO ENCONTRADO ${totalEnc}/${totalSec} ★`, {
+        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fontSize: "24px",
+        color: "#ffd600",
+      })
+      .setOrigin(0.5);
+    const sub = scene.add
+      .text(0, 4, `${secreto.nombre.toUpperCase()}  ·  +${secreto.premioCreditos || 0} CR`, {
+        fontFamily: "sans-serif",
+        fontSize: "14px",
+        fontStyle: "bold",
+        color: "#00f0ff",
+      })
+      .setOrigin(0.5);
+    const extra = scene.add
+      .text(0, 27, `${secreto.archivoTitulo || "Archivo desbloqueado"} · Nueva paleta KAI`, {
+        fontFamily: "sans-serif",
+        fontSize: "11px",
+        color: "#e2e8f0",
+      })
+      .setOrigin(0.5);
+    cont.add([fondo, tit, sub, extra]);
+
+    if (scene.textures && scene.textures.exists("tex_particula")) {
+      const chispas = scene.add
+        .particles(0, 0, "tex_particula", {
+          speed: { min: 70, max: 210 },
+          angle: { min: 0, max: 360 },
+          scale: { start: 0.85, end: 0 },
+          alpha: { start: 1, end: 0 },
+          tint: [0x00f0ff, 0xffd600, 0x00e676],
+          lifespan: 650,
+          blendMode: "ADD",
+          emitting: false,
+        })
+        .setDepth(83);
+      chispas.explode(30, ANCHO / 2, 138);
+      scene.time.delayedCall(750, () => {
+        if (chispas && chispas.destroy) chispas.destroy();
+      });
+    }
+  }
+
+  SONIDO.secretoEncontrado();
+
+  if (scene.tweens) {
+    scene.tweens.add({
+      targets: cont,
+      alpha: 1,
+      duration: 240,
+      ease: "Quad.easeOut",
+      onComplete: () => {
+        if (scene.time) {
+          scene.time.delayedCall(compacto ? 1900 : 2800, () => {
+            if (!cont || !cont.scene) return;
+            scene.tweens.add({
+              targets: cont,
+              alpha: 0,
+              duration: 320,
+              ease: "Quad.easeIn",
+              onComplete: () => {
+                if (cont && cont.destroy) cont.destroy();
+              },
+            });
+          });
+        }
+      },
+    });
+  }
+  return cont;
+}
+
 // ============================================================================
 // 4. CLASE REUTILIZABLE DE LUCHADOR (JUGADOR Y CPU)
 // ============================================================================
@@ -1610,6 +2853,14 @@ class Fighter {
     this.vidaMax = config.vidaMax || CONFIG_JUEGO.VIDA_MAX;
     this.vida = this.vidaMax;
     this.energia = 0;
+    this.factorDanoJugador =
+      typeof config.factorDanoJugador === "number" && config.factorDanoJugador > 0
+        ? config.factorDanoJugador
+        : 1;
+    this.factorEnergiaJugador =
+      typeof config.factorEnergiaJugador === "number" && config.factorEnergiaJugador > 0
+        ? config.factorEnergiaJugador
+        : 1;
 
     // Estados del luchador
     this.bloqueando = false;
@@ -1623,8 +2874,20 @@ class Fighter {
     this.derrotado = false;
     this.tiempoCaminata = 0;
     this.timerGiroMs = 0;
+    this.cooldownEspecialMs = 0;
+    this.invulnerableMs = 0;
     this.faseJefe = 1;
     this.energiaAlRecibirActual = CONFIG_JUEGO.ENERGIA_AL_RECIBIR;
+
+    // Estado del Dash horizontal (solo jugador en Modo Arcade cuando está desbloqueado)
+    this.estadoDash = null; // 'active' | 'recovery' | null
+    this.tiempoDashMs = 0;
+    this.dirDash = 0;
+    this.ultimoDirDash = 0;
+    this.velDashActual = 0;
+    this.cooldownDashMs = 0;
+    this.dashAtraviesaRival = false;
+    this.timerEstelaDashMs = 0;
 
     // 1. Sombra proyectada exactamente debajo de los pies en el suelo
     this.sombra = scene.add.ellipse(
@@ -1645,7 +2908,9 @@ class Fighter {
     this.physBox.body.setSize(CONFIG_JUEGO.ANCHO_CUERPO, CONFIG_JUEGO.ALTO_CUERPO, false);
     this.physBox.body.setOffset(0, 0);
     this.physBox.setCollideWorldBounds(true);
-    this.physBox.body.setMaxVelocity(700, 950);
+    this.maxVelBaseX = 700;
+    this.maxVelBaseY = 950;
+    this.physBox.body.setMaxVelocity(this.maxVelBaseX, this.maxVelBaseY);
 
     // 3. Hitbox geométrica de ataque separada del cuerpo (sin cuerpo físico innecesario)
     this.attackHitbox = new Phaser.Geom.Rectangle(0, 0, 0, 0);
@@ -1901,15 +3166,41 @@ class Fighter {
     }
   }
 
-  iniciarAtaque(tipo) {
-    if (this.atacando || this.aturdidoMs > 0 || this.bloqueando || this.derrotado) return false;
-    if (tipo === "special" && this.energia < CONFIG_JUEGO.ENERGIA_MAX) return false;
+  obtenerCostoEspecial() {
+    if (this.rasgos && typeof this.rasgos.costoEnergiaEspecial === "number") {
+      return this.rasgos.costoEnergiaEspecial;
+    }
+    return CONFIG_JUEGO.ENERGIA_MAX;
+  }
 
-    const datos = CONFIG_JUEGO.ATAQUES[tipo];
+  iniciarAtaque(tipo, opciones = {}) {
+    if (
+      this.atacando ||
+      this.estadoDash !== null ||
+      this.aturdidoMs > 0 ||
+      this.bloqueando ||
+      this.derrotado
+    ) {
+      return false;
+    }
+    const sinCosto = Boolean(opciones && opciones.sinCostoEnergia);
+    const costoEspecial = this.obtenerCostoEspecial();
+    if (
+      tipo === "special" &&
+      !sinCosto &&
+      (this.energia < costoEspecial || this.cooldownEspecialMs > 0)
+    ) {
+      return false;
+    }
+
+    const datos = tipo === "dash" ? { tipo: "dash" } : CONFIG_JUEGO.ATAQUES[tipo];
     if (!datos) return false;
 
-    if (tipo === "special") {
-      this.energia = 0;
+    if (tipo === "special" && !sinCosto) {
+      this.energia = Math.max(0, this.energia - costoEspecial);
+      if (this.rasgos && this.rasgos.cooldownEspecialMs > 0) {
+        this.cooldownEspecialMs = this.rasgos.cooldownEspecialMs;
+      }
     }
 
     this.atacando = true;
@@ -1936,10 +3227,20 @@ class Fighter {
   }
 
   entrarFaseTelegraph(tipo) {
+    const minGlobal = (CONFIG_JUEGO.IA_GLOBAL && CONFIG_JUEGO.IA_GLOBAL.telegraphMinMs) || 300;
     const minEspecial =
       (CONFIG_JUEGO.IA_GLOBAL && CONFIG_JUEGO.IA_GLOBAL.telegraphEspecialMinMs) || 450;
+    let baseTelegraph = this.telegraphMs;
+    if (this.faseJefe >= 2 && this.rasgos && this.rasgos.factorTelegraphFase2) {
+      baseTelegraph = Math.max(
+        minGlobal,
+        Math.round(this.telegraphMs * this.rasgos.factorTelegraphFase2)
+      );
+    } else {
+      baseTelegraph = Math.max(minGlobal, baseTelegraph);
+    }
     const duracion =
-      tipo === "special" ? Math.max(this.telegraphMs, minEspecial) : this.telegraphMs;
+      tipo === "special" ? Math.max(baseTelegraph, minEspecial) : baseTelegraph;
 
     this.faseAtaque = "telegraph";
     this.tiempoFaseMs = duracion;
@@ -1976,26 +3277,37 @@ class Fighter {
         duration: durPose,
         ease: "Quad.easeOut",
       });
+    } else if (tipo === "dash") {
+      this.torso.setRotation(0.22);
     }
 
-    const px = tipo === "kick" ? 15 : tipo === "special" ? 14 : 13;
-    const py = tipo === "kick" ? -18 : tipo === "special" ? -74 : -58;
-    const radio = tipo === "special" ? 19 : tipo === "kick" ? 15 : 14;
+    const px = tipo === "kick" ? 15 : tipo === "special" ? 14 : tipo === "dash" ? 4 : 13;
+    const py = tipo === "kick" ? -18 : tipo === "special" ? -74 : tipo === "dash" ? -8 : -58;
+    const radio = tipo === "special" ? 19 : tipo === "kick" ? 15 : tipo === "dash" ? 18 : 14;
 
     if (this.brilloTelegraph) {
       this.brilloTelegraph.clear();
 
-      // 1. Brillo del color del rival en la extremidad que va a golpear
-      if (tipo === "special") {
-        this.brilloTelegraph.lineStyle(2.5, this.colorSecundario, 0.85);
-        this.brilloTelegraph.strokeCircle(px, py, radio + 5);
+      // 1. Brillo del color del rival en la extremidad (o estela carmesí en los pies para dash)
+      if (tipo === "dash") {
+        this.brilloTelegraph.fillStyle(this.colorPrimario, 0.45);
+        this.brilloTelegraph.fillEllipse(0, -6, 52, 16);
+        this.brilloTelegraph.lineStyle(3, this.colorPrimario, 0.98);
+        this.brilloTelegraph.strokeEllipse(0, -6, 56, 18);
+        this.brilloTelegraph.lineStyle(2.5, 0xffffff, 0.9);
+        this.brilloTelegraph.lineBetween(-26, -6, 22, -6);
+      } else {
+        if (tipo === "special") {
+          this.brilloTelegraph.lineStyle(2.5, this.colorSecundario, 0.85);
+          this.brilloTelegraph.strokeCircle(px, py, radio + 5);
+        }
+        this.brilloTelegraph.lineStyle(3.2, this.colorPrimario, 0.98);
+        this.brilloTelegraph.strokeCircle(px, py, radio);
+        this.brilloTelegraph.fillStyle(this.colorPrimario, 0.42);
+        this.brilloTelegraph.fillCircle(px, py, radio - 3);
+        this.brilloTelegraph.fillStyle(0xffffff, 0.95);
+        this.brilloTelegraph.fillCircle(px, py, 5.5);
       }
-      this.brilloTelegraph.lineStyle(3.2, this.colorPrimario, 0.98);
-      this.brilloTelegraph.strokeCircle(px, py, radio);
-      this.brilloTelegraph.fillStyle(this.colorPrimario, 0.42);
-      this.brilloTelegraph.fillCircle(px, py, radio - 3);
-      this.brilloTelegraph.fillStyle(0xffffff, 0.95);
-      this.brilloTelegraph.fillCircle(px, py, 5.5);
 
       // 2. Destello intenso en los ojos (visor del casco)
       const ojoX = 6;
@@ -2011,27 +3323,38 @@ class Fighter {
       this.brilloTelegraph.setVisible(true);
     }
 
-    // 3. Chispa luminosa en la extremidad activa
+    // 3. Chispa luminosa en la extremidad activa (o en los pies para dash)
     if (this.scene && typeof this.scene.emitirChispaTelegraph === "function") {
       this.scene.emitirChispaTelegraph(
         this.x + this.direccion * px,
         this.y + py,
-        tipo === "special" ? 10 : 6
+        tipo === "special" ? 10 : tipo === "dash" ? 9 : 6
       );
     }
   }
 
   entrarFaseStartup() {
     const tipo = this.tipoAtaque;
-    const datos = CONFIG_JUEGO.ATAQUES[tipo];
-    if (!datos) return;
-
     if (this.brilloTelegraph) {
       this.brilloTelegraph.clear().setVisible(false);
     }
 
+    if (tipo === "dash") {
+      this.faseAtaque = "startup";
+      this.tiempoFaseMs = 40;
+      this.torso.setRotation(0.28);
+      return;
+    }
+
+    const datos = CONFIG_JUEGO.ATAQUES[tipo];
+    if (!datos) return;
+
+    const factorStartup =
+      (this.modificadoresFrameData && this.modificadoresFrameData.factorStartup) || 1;
+    const durStartup = Math.max(25, Math.round(datos.startup * factorStartup));
+
     this.faseAtaque = "startup";
-    this.tiempoFaseMs = datos.startup;
+    this.tiempoFaseMs = durStartup;
 
     SONIDO.ataqueAire(tipo === "kick");
 
@@ -2043,7 +3366,7 @@ class Fighter {
         x: -4,
         y: -80,
         rotation: -0.9,
-        duration: datos.startup,
+        duration: durStartup,
         ease: "Quad.easeOut",
       });
     } else if (tipo === "kick") {
@@ -2052,7 +3375,7 @@ class Fighter {
         x: 4,
         y: -52,
         rotation: -0.7,
-        duration: datos.startup,
+        duration: durStartup,
         ease: "Quad.easeOut",
       });
     } else if (tipo === "special") {
@@ -2060,16 +3383,40 @@ class Fighter {
         targets: [this.brazoDelantero, this.brazoTrasero],
         x: -6,
         rotation: -1.1,
-        duration: datos.startup,
+        duration: durStartup,
         ease: "Back.easeOut",
       });
     }
   }
 
   entrarFaseActiva() {
+    if (this.tipoAtaque === "dash") {
+      const rasgos = this.rasgos || {};
+      const durDash = rasgos.dashFase2DuracionMs || 180;
+      const velDash = rasgos.dashFase2Velocidad || 540;
+      this.faseAtaque = "active";
+      this.tiempoFaseMs = durDash;
+      this.hitboxAtaqueActiva = false;
+      this.physBox.setVelocityX(this.direccion * velDash);
+
+      this.estelaAtaque.clear();
+      this.estelaAtaque.fillStyle(this.colorPrimario, 0.45);
+      this.estelaAtaque.fillRoundedRect(-52, -96, 46, 92, 10);
+      this.estelaAtaque.fillStyle(0xffffff, 0.65);
+      this.estelaAtaque.fillRect(-44, -12, 38, 6);
+      this.estelaAtaque.setVisible(true);
+      if (this.scene && typeof this.scene.emitirChispaTelegraph === "function") {
+        this.scene.emitirChispaTelegraph(this.x, this.y - 8, 8);
+      }
+      return;
+    }
+
     const datos = CONFIG_JUEGO.ATAQUES[this.tipoAtaque];
+    const factorActive =
+      (this.modificadoresFrameData && this.modificadoresFrameData.factorActive) || 1;
+    const durActive = Math.max(30, Math.round(datos.active * factorActive));
     this.faseAtaque = "active";
-    this.tiempoFaseMs = datos.active;
+    this.tiempoFaseMs = durActive;
 
     this.estelaAtaque.clear();
     this.estelaAtaque.setVisible(true);
@@ -2146,8 +3493,22 @@ class Fighter {
   }
 
   entrarFaseRecuperacion() {
+    if (this.tipoAtaque === "dash") {
+      const durRecDash = (this.rasgos && this.rasgos.dashFase2RecoveryMs) || 240;
+      this.faseAtaque = "recovery";
+      this.tiempoFaseMs = durRecDash;
+      this.hitboxAtaqueActiva = false;
+      this.estelaAtaque.clear().setVisible(false);
+      this.physBox.setVelocityX(0);
+      this.torso.setRotation(0);
+      return;
+    }
+
     const datos = CONFIG_JUEGO.ATAQUES[this.tipoAtaque];
-    const factorRec = (this.rasgos && this.rasgos.factorRecovery) || 1;
+    const factorRec =
+      (this.modificadoresFrameData && this.modificadoresFrameData.factorRecovery) ||
+      (this.rasgos && this.rasgos.factorRecovery) ||
+      1;
     const durRecovery = Math.max(40, Math.round(datos.recovery * factorRec));
     this.faseAtaque = "recovery";
     this.tiempoFaseMs = durRecovery;
@@ -2182,6 +3543,107 @@ class Fighter {
     this.torso.setRotation(0);
   }
 
+  atraviesaEnDash() {
+    return this.estadoDash === "active" && this.dashAtraviesaRival;
+  }
+
+  enDashRecovery() {
+    return this.estadoDash === "recovery";
+  }
+
+  cancelarDash() {
+    this.estadoDash = null;
+    this.tiempoDashMs = 0;
+    this.dirDash = 0;
+    this.velDashActual = 0;
+    this.dashAtraviesaRival = false;
+    this.timerEstelaDashMs = 0;
+    if (this.physBox && this.physBox.body && this.physBox.body.setMaxVelocity) {
+      this.physBox.body.setMaxVelocity(this.maxVelBaseX || 700, this.maxVelBaseY || 950);
+    }
+    if (this.estelaAtaque) {
+      this.estelaAtaque.clear().setVisible(false);
+    }
+    this.torso.setRotation(0);
+  }
+
+  intentarDashJugador(dirDash, rivalX) {
+    if (
+      this.esCPU ||
+      (dirDash !== -1 && dirDash !== 1) ||
+      this.atacando ||
+      this.estadoDash !== null ||
+      this.aturdidoMs > 0 ||
+      this.bloqueando ||
+      this.derrotado ||
+      this.cooldownDashMs > 0
+    ) {
+      return false;
+    }
+
+    // No se puede usar en el aire
+    if (!this.enElSuelo()) {
+      return false;
+    }
+
+    // En la esquina, el dash hacia la pared no se ejecuta y NO gasta cooldown
+    const margenPared = 8;
+    if (dirDash < 0 && this.x <= CONFIG_JUEGO.LIMITE_IZQ + margenPared) {
+      return false;
+    }
+    if (dirDash > 0 && this.x >= CONFIG_JUEGO.LIMITE_DER - margenPared) {
+      return false;
+    }
+
+    const conf =
+      (CONFIG_JUEGO.habilidades && CONFIG_JUEGO.habilidades.dash) ||
+      BALANCE_POR_DEFECTO.habilidades.dash;
+    const distPx = conf.distanciaPx || 180;
+    const durMs = conf.duracionMs || 150;
+    const maxCrucePx = conf.distanciaMaxAtravesarPx || 140;
+
+    // Solo atraviesa al rival si empieza a <= 140 px y avanza hacia él
+    const tieneRival = typeof rivalX === "number" && Number.isFinite(rivalX);
+    const distRival = tieneRival ? Math.abs(rivalX - this.x) : Infinity;
+    const haciaRival = tieneRival && (rivalX - this.x) * dirDash >= 0;
+
+    this.estadoDash = "active";
+    this.tiempoDashMs = durMs;
+    this.dirDash = dirDash;
+    this.ultimoDirDash = dirDash;
+    this.velDashActual = (distPx / durMs) * 1000;
+    this.dashAtraviesaRival = Boolean(haciaRival && distRival <= maxCrucePx);
+    // I-frames solo en los primeros 60 ms (no durante todo el dash)
+    this.invulnerableMs = Math.max(this.invulnerableMs, conf.iframesMs || 60);
+    this.cooldownDashMs = conf.cooldownMs || 450;
+    this.timerEstelaDashMs = 0;
+
+    this.bloqueando = false;
+    this.escudoVisual.setVisible(false);
+    // Elevar maxVelocity solo en este luchador y solo durante la fase activa del dash
+    this.physBox.body.setMaxVelocity(
+      Math.max(this.maxVelBaseX || 700, Math.ceil(this.velDashActual + 50)),
+      this.maxVelBaseY || 950
+    );
+    this.physBox.setVelocityX(this.dirDash * this.velDashActual);
+
+    // Inclinación aerodinámica y estela cian procedural
+    const signoLocal = this.dirDash * this.direccion;
+    this.torso.setRotation(0.28 * signoLocal);
+    this.estelaAtaque.clear();
+    this.estelaAtaque.fillStyle(this.colorPrimario, 0.42);
+    this.estelaAtaque.fillRoundedRect(signoLocal > 0 ? -50 : 4, -98, 46, 92, 10);
+    this.estelaAtaque.fillStyle(0xffffff, 0.75);
+    this.estelaAtaque.fillRect(signoLocal > 0 ? -44 : 6, -12, 38, 5);
+    this.estelaAtaque.setVisible(true);
+
+    SONIDO.dash();
+    if (this.scene && typeof this.scene.emitirFantasmaDash === "function") {
+      this.scene.emitirFantasmaDash(this.x, this.y, this.direccion, this.colorPrimario);
+    }
+    return true;
+  }
+
   cancelarAtaque() {
     this.atacando = false;
     this.tipoAtaque = null;
@@ -2197,13 +3659,16 @@ class Fighter {
   }
 
   recibirImpacto(danoBase, knockbackX, hitstunMs, direccionImpacto) {
-    if (this.derrotado) return { danoReal: 0, bloqueado: false, superArmor: false };
+    if (this.derrotado || this.invulnerableMs > 0) {
+      return { danoReal: 0, bloqueado: false, superArmor: false, invulnerable: this.invulnerableMs > 0 };
+    }
 
     // Si tiene retraso de giro (KRON), un golpe por la espalda (cross-up) atraviesa la guardia;
-    // durante recovery nunca puede bloquear (ventana de castigo real).
+    // durante recovery de ataque o de dash nunca puede bloquear (ventana de castigo real).
     const golpePorEspalda = direccionImpacto === this.direccion;
     const bloqueaDesdeAtras = !(this.rasgos && this.rasgos.retrasoGiroMs && golpePorEspalda);
-    const enRecuperacion = this.atacando && this.faseAtaque === "recovery";
+    const enRecuperacion =
+      (this.atacando && this.faseAtaque === "recovery") || this.estadoDash !== null;
     const bloqueado =
       !enRecuperacion && this.bloqueando && this.enElSuelo() && bloqueaDesdeAtras;
     const superArmor = !bloqueado && this.tieneSuperArmor();
@@ -2237,9 +3702,10 @@ class Fighter {
         ease: "Quad.easeOut",
       });
     } else {
-      // Limpiar bloqueo e interrumpir cualquier ataque en curso
+      // Limpiar bloqueo e interrumpir cualquier ataque o dash en curso
       this.bloqueando = false;
       this.escudoVisual.setVisible(false);
+      this.cancelarDash();
       this.cancelarAtaque();
 
       this.aturdidoMs = hitstunMs;
@@ -2275,6 +3741,7 @@ class Fighter {
     this.bloqueando = false;
     this.escudoVisual.setVisible(false);
     this.auraEspecial.setVisible(false);
+    this.cancelarDash();
     this.cancelarAtaque();
 
     if (this.tweenRespiracion) {
@@ -2296,7 +3763,8 @@ class Fighter {
 
   agregarEnergia(cantidad) {
     if (this.derrotado) return;
-    this.energia = Phaser.Math.Clamp(this.energia + cantidad, 0, CONFIG_JUEGO.ENERGIA_MAX);
+    const gananciaReal = this.esCPU ? cantidad : cantidad * (this.factorEnergiaJugador || 1);
+    this.energia = Phaser.Math.Clamp(this.energia + gananciaReal, 0, CONFIG_JUEGO.ENERGIA_MAX);
   }
 
   reiniciarParaRound(x, direccion) {
@@ -2316,8 +3784,12 @@ class Fighter {
     this.aturdidoMs = 0;
     this.derrotado = false;
     this.timerGiroMs = 0;
+    this.cooldownEspecialMs = 0;
+    this.cooldownDashMs = 0;
+    this.invulnerableMs = 0;
     this.faseJefe = 1;
     this.energiaAlRecibirActual = CONFIG_JUEGO.ENERGIA_AL_RECIBIR;
+    this.cancelarDash();
     if (this.auraSuperArmor) {
       this.auraSuperArmor.setVisible(false);
     }
@@ -2350,8 +3822,28 @@ class Fighter {
     this.sombra.setScale(escalaSombra, escalaSombra);
     this.sombra.setAlpha(0.55 * escalaSombra);
 
-    // Aura de energía especial llena
-    if (this.energia >= CONFIG_JUEGO.ENERGIA_MAX && !this.derrotado) {
+    // Regeneración pasiva de energía (Zoner VOLT-9), enfriamiento de especial e invulnerabilidad
+    if (this.cooldownEspecialMs > 0) {
+      this.cooldownEspecialMs = Math.max(0, this.cooldownEspecialMs - delta);
+    }
+    if (this.cooldownDashMs > 0) {
+      this.cooldownDashMs = Math.max(0, this.cooldownDashMs - delta);
+    }
+    if (this.invulnerableMs > 0) {
+      this.invulnerableMs = Math.max(0, this.invulnerableMs - delta);
+    }
+    if (
+      !this.derrotado &&
+      this.rasgos &&
+      this.rasgos.regenEnergiaPorSeg > 0 &&
+      this.scene &&
+      this.scene.estadoRound === "fighting"
+    ) {
+      this.agregarEnergia((this.rasgos.regenEnergiaPorSeg * delta) / 1000);
+    }
+
+    // Aura de energía especial llena (o suficiente para disparar)
+    if (this.energia >= this.obtenerCostoEspecial() && !this.derrotado) {
       this.auraEspecial.setVisible(true);
       this.auraEspecial.setAlpha(0.6 + Math.sin(this.scene.time.now * 0.012) * 0.35);
     } else {
@@ -2387,6 +3879,54 @@ class Fighter {
         this.bloqueando = false;
         this.escudoVisual.setVisible(false);
         this.restaurarPosturaBase();
+      }
+      return;
+    }
+
+    // 2B. Actualizar Dash horizontal del jugador (active 150 ms -> recovery 200 ms sin atacar/bloquear)
+    if (this.estadoDash !== null) {
+      this.tiempoDashMs -= delta;
+      this.bloqueando = false;
+      this.escudoVisual.setVisible(false);
+
+      if (this.estadoDash === "active") {
+        this.physBox.setVelocityX(this.dirDash * this.velDashActual);
+        this.physBox.x = Phaser.Math.Clamp(
+          this.physBox.x,
+          CONFIG_JUEGO.LIMITE_IZQ,
+          CONFIG_JUEGO.LIMITE_DER
+        );
+        this.visual.x = this.physBox.x;
+
+        this.timerEstelaDashMs += delta;
+        if (
+          this.timerEstelaDashMs >= 38 &&
+          this.scene &&
+          typeof this.scene.emitirFantasmaDash === "function"
+        ) {
+          this.timerEstelaDashMs = 0;
+          this.scene.emitirFantasmaDash(this.x, this.y, this.direccion, this.colorPrimario);
+        }
+
+        if (this.tiempoDashMs <= 0) {
+          const conf =
+            (CONFIG_JUEGO.habilidades && CONFIG_JUEGO.habilidades.dash) ||
+            BALANCE_POR_DEFECTO.habilidades.dash;
+          this.estadoDash = "recovery";
+          this.tiempoDashMs = conf.recoveryMs || 200;
+          this.dashAtraviesaRival = false;
+          this.physBox.body.setMaxVelocity(this.maxVelBaseX || 700, this.maxVelBaseY || 950);
+          this.physBox.setVelocityX(0);
+          this.estelaAtaque.clear().setVisible(false);
+          this.torso.setRotation(0);
+        }
+      } else {
+        // Recovery del dash (200 ms): quieto, sin poder atacar ni bloquear
+        this.physBox.setVelocityX(0);
+        if (this.tiempoDashMs <= 0) {
+          this.cancelarDash();
+          this.restaurarPosturaBase();
+        }
       }
       return;
     }
@@ -2433,8 +3973,26 @@ class Fighter {
       this.restaurarPosturaBase();
     }
 
-    // 5. Iniciar ataques si se presionó alguno
-    if (entrada.especial && this.energia >= CONFIG_JUEGO.ENERGIA_MAX) {
+    // 5. Iniciar dash del jugador (Arcade + desbloqueado) o ataques
+    if (entrada.dashJugador && !this.esCPU) {
+      const rivalX = this.scene && this.scene.cpu ? this.scene.cpu.x : undefined;
+      if (this.intentarDashJugador(entrada.dashJugador, rivalX)) {
+        return;
+      }
+    }
+    if (entrada.dash && this.esCPU) {
+      this.iniciarAtaque("dash");
+      return;
+    }
+    if (entrada.especialGratis && this.esCPU) {
+      this.iniciarAtaque("special", { sinCostoEnergia: true });
+      return;
+    }
+    if (
+      entrada.especial &&
+      this.energia >= this.obtenerCostoEspecial() &&
+      this.cooldownEspecialMs <= 0
+    ) {
       this.iniciarAtaque("special");
       return;
     }
@@ -2820,6 +4378,19 @@ class IntroScene extends Phaser.Scene {
       .setOrigin(0, 0)
       .setDepth(21);
 
+    // Pista sutil pero legible del secreto narrativo (visible en la 2.ª pantalla: AETHELGARD Y VEX)
+    this.textoPistaK08 = this.add
+      .text(ANCHO / 2 + 380, cajaY - 54, "EXPEDIENTE CLASIFICADO // SERIE K-08", {
+        fontFamily: "monospace",
+        fontSize: "11px",
+        fontStyle: "bold",
+        color: "#00f0ff",
+      })
+      .setOrigin(1, 0.5)
+      .setDepth(21)
+      .setAlpha(0.8)
+      .setVisible(false);
+
     // Indicadores de progreso de las 4 pantallas
     this.puntosProgreso = [];
     for (let i = 0; i < this.pantallasLore.length; i++) {
@@ -2902,6 +4473,9 @@ class IntroScene extends Phaser.Scene {
     this.marcoLore.setStrokeStyle(2.5, colorNum, 0.9);
     this.textoTituloLore.setText(pantalla.titulo).setColor(pantalla.colorHex);
     this.textoCuerpoLore.setText("");
+    if (this.textoPistaK08) {
+      this.textoPistaK08.setVisible(indice === 1);
+    }
 
     this.puntosProgreso.forEach((punto, idx) => {
       punto.setFillStyle(idx === indice ? colorNum : idx < indice ? 0x94a3b8 : 0x334155, 1);
@@ -3003,6 +4577,7 @@ class MenuScene extends Phaser.Scene {
 
   init(data) {
     this.dificultadSeleccionada = (data && data.dificultad) || "normal";
+    this.abrirSelectorAlEntrar = Boolean(data && data.abrirSelectorModoArcade);
     this.enTransicion = false;
   }
 
@@ -3013,7 +4588,12 @@ class MenuScene extends Phaser.Scene {
       SONIDO.iniciar();
     });
 
+    this.tipoModalMenu = null;
+    this.esReinicioModal = false;
+    this.elementosConfirmacion = [];
+
     this.events.once("shutdown", () => {
+      this.cerrarModalMenu();
       if (this.input && this.input.keyboard) {
         this.input.keyboard.removeAllListeners();
       }
@@ -3033,6 +4613,7 @@ class MenuScene extends Phaser.Scene {
 
     this.dibujarFondoMenu();
     this.crearTituloAnimado();
+    this.crearBarraSecretosYPaleta();
     this.crearSelectorDificultad();
     this.crearPanelControles();
     this.crearBotonInicio();
@@ -3041,6 +4622,11 @@ class MenuScene extends Phaser.Scene {
 
     SONIDO.restaurarEfectosMusica();
     SONIDO.iniciarMusica("menu", 400);
+
+    if (this.abrirSelectorAlEntrar) {
+      this.abrirSelectorAlEntrar = false;
+      this.abrirModalElegirMejoras(true);
+    }
   }
 
   dibujarFondoMenu() {
@@ -3148,6 +4734,297 @@ class MenuScene extends Phaser.Scene {
     });
   }
 
+  crearBarraSecretosYPaleta() {
+    const { ANCHO } = CONFIG_JUEGO;
+    const totalSec = PROGRESO.obtenerListaSecretos().length;
+    const enc = (PROGRESO.datos.secretosEncontrados || []).length;
+
+    // Esquina superior izquierda: contador SECRETOS X/4 + botón ARCHIVOS [G]
+    const btnArchivos = this.add
+      .rectangle(116, 36, 204, 34, 0x160d29, 0.94)
+      .setStrokeStyle(1.8, 0x00f0ff, 0.85)
+      .setInteractive({ useHandCursor: true });
+
+    this.textoContadorSecretos = this.add
+      .text(116, 36, `ARCHIVOS [G] · SECRETOS ${enc}/${totalSec}`, {
+        fontFamily: "monospace",
+        fontSize: "11px",
+        fontStyle: "bold",
+        color: "#00f0ff",
+      })
+      .setOrigin(0.5);
+
+    btnArchivos.on("pointerdown", () => {
+      if (!this.tipoModalMenu) this.abrirModalArchivos();
+    });
+
+    // Esquina superior derecha: selector de Paleta KAI [T] (solo cosmético)
+    const palActual = PROGRESO.obtenerPaletaKAIActual();
+    const btnPaleta = this.add
+      .rectangle(ANCHO - 118, 36, 208, 34, 0x160d29, 0.94)
+      .setStrokeStyle(1.8, palActual.primarioNum, 0.9)
+      .setInteractive({ useHandCursor: true });
+    this.marcoBtnPaleta = btnPaleta;
+
+    this.muestraPaleta = this.add
+      .rectangle(ANCHO - 204, 36, 14, 14, palActual.primarioNum, 1)
+      .setStrokeStyle(1.5, 0xffffff, 0.9);
+
+    this.textoPaletaMenu = this.add
+      .text(ANCHO - 188, 36, `KAI [T]: ${palActual.nombre}`, {
+        fontFamily: "monospace",
+        fontSize: "11px",
+        fontStyle: "bold",
+        color: palActual.primario,
+      })
+      .setOrigin(0, 0.5);
+
+    btnPaleta.on("pointerdown", () => {
+      if (!this.tipoModalMenu) this.ciclarPaletaKAI();
+    });
+  }
+
+  refrescarBarraSecretosYPaleta() {
+    const totalSec = PROGRESO.obtenerListaSecretos().length;
+    const enc = (PROGRESO.datos.secretosEncontrados || []).length;
+    if (this.textoContadorSecretos) {
+      this.textoContadorSecretos.setText(`ARCHIVOS [G] · SECRETOS ${enc}/${totalSec}`);
+    }
+    const pal = PROGRESO.obtenerPaletaKAIActual();
+    if (this.marcoBtnPaleta) {
+      this.marcoBtnPaleta.setStrokeStyle(1.8, pal.primarioNum, 0.9);
+    }
+    if (this.muestraPaleta) {
+      this.muestraPaleta.setFillStyle(pal.primarioNum, 1);
+    }
+    if (this.textoPaletaMenu) {
+      this.textoPaletaMenu.setText(`KAI [T]: ${pal.nombre}`).setColor(pal.primario);
+    }
+  }
+
+  ciclarPaletaKAI() {
+    const desbloqueadas = PROGRESO.obtenerPaletasDesbloqueadas();
+    if (desbloqueadas.length <= 1) {
+      SONIDO.uiError();
+      return;
+    }
+    const idx = desbloqueadas.findIndex((p) => p.id === PROGRESO.datos.paletaKAI);
+    const sig = desbloqueadas[(idx + 1) % desbloqueadas.length];
+    PROGRESO.seleccionarPaletaKAI(sig.id);
+    SONIDO.uiMover();
+    this.refrescarBarraSecretosYPaleta();
+  }
+
+  // Modal 4: Galería ARCHIVOS DE AETHELGARD (4 expedientes + entrada código K08 + re-ver Intro)
+  abrirModalArchivos() {
+    if (this.enTransicion) return;
+    this.cerrarModalMenu();
+    this.tipoModalMenu = "archivos";
+    this.codigoNarrativoBuffer = "";
+    this.textoInputCodigoK08 = null;
+    SONIDO.uiMover();
+
+    const { ANCHO, ALTO } = CONFIG_JUEGO;
+    const reg = (o) => this.registrarElementoModal(o);
+    const lista = PROGRESO.obtenerListaSecretos();
+    const enc = (PROGRESO.datos.secretosEncontrados || []).length;
+
+    reg(this.add.rectangle(ANCHO / 2, ALTO / 2, ANCHO, ALTO, 0x05020d, 0.86).setDepth(40).setInteractive());
+    reg(
+      this.add
+        .rectangle(ANCHO / 2, ALTO / 2, 860, 466, 0x0f0a1f, 0.98)
+        .setStrokeStyle(2.5, 0x00f0ff, 0.95)
+        .setDepth(41)
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2, 68, `ARCHIVOS DE AETHELGARD  (${enc}/${lista.length})`, {
+          fontFamily: "Impact, 'Arial Black', sans-serif",
+          fontSize: "28px",
+          color: "#00f0ff",
+        })
+        .setOrigin(0.5)
+        .setDepth(42)
+    );
+
+    const inicioY = 132;
+    const pasoY = 82;
+    lista.forEach((sec, idx) => {
+      const y = inicioY + idx * pasoY;
+      const desbloqueado = PROGRESO.tieneSecreto(sec.id);
+
+      reg(
+        this.add
+          .rectangle(ANCHO / 2, y, 804, 72, desbloqueado ? 0x14122b : 0x0b0816, 0.95)
+          .setStrokeStyle(1.5, desbloqueado ? 0x00e676 : 0x334155, 0.9)
+          .setDepth(42)
+      );
+
+      const tituloLinea = desbloqueado
+        ? `✓ ${sec.archivoTitulo}  (+${sec.premioCreditos} CR)`
+        : `🔒 [${sec.tipo.toUpperCase()}] ${sec.nombre}  ·  BLOQUEADO`;
+
+      reg(
+        this.add
+          .text(ANCHO / 2 - 386, y - 22, tituloLinea, {
+            fontFamily: "sans-serif",
+            fontSize: "12px",
+            fontStyle: "bold",
+            color: desbloqueado ? "#4ade80" : "#ffd600",
+          })
+          .setOrigin(0, 0.5)
+          .setDepth(43)
+      );
+
+      if (desbloqueado) {
+        reg(
+          this.add
+            .text(ANCHO / 2 - 386, y - 1, sec.archivoTexto, {
+              fontFamily: "sans-serif",
+              fontSize: "11px",
+              color: "#e2e8f0",
+              wordWrap: { width: 770 },
+            })
+            .setOrigin(0, 0.5)
+            .setDepth(43)
+        );
+        reg(
+          this.add
+            .text(ANCHO / 2 - 386, y + 23, sec.archivoTip, {
+              fontFamily: "monospace",
+              fontSize: "10px",
+              fontStyle: "bold",
+              color: "#00f0ff",
+            })
+            .setOrigin(0, 0.5)
+            .setDepth(43)
+        );
+      } else if (sec.tipo === "narrativo") {
+        reg(
+          this.add
+            .text(ANCHO / 2 - 386, y - 1, `PISTA: ${sec.pista}`, {
+              fontFamily: "sans-serif",
+              fontSize: "11px",
+              color: "#cbd5e1",
+              wordWrap: { width: 520 },
+            })
+            .setOrigin(0, 0.5)
+            .setDepth(43)
+        );
+        this.textoInputCodigoK08 = reg(
+          this.add
+            .text(ANCHO / 2 + 382, y + 8, "INTRODUCE CÓDIGO DE SERIE: ___", {
+              fontFamily: "monospace",
+              fontSize: "12px",
+              fontStyle: "bold",
+              color: "#00f0ff",
+              backgroundColor: "#1a1230",
+              padding: { x: 8, y: 4 },
+            })
+            .setOrigin(1, 0.5)
+            .setDepth(43)
+        );
+      } else {
+        reg(
+          this.add
+            .text(ANCHO / 2 - 386, y + 4, `PISTA: ${sec.pista}`, {
+              fontFamily: "sans-serif",
+              fontSize: "11px",
+              color: "#94a3b8",
+              wordWrap: { width: 770 },
+            })
+            .setOrigin(0, 0.5)
+            .setDepth(43)
+        );
+      }
+    });
+
+    // Botones inferiores del modal ARCHIVOS: Re-ver Intro y Cerrar [ESC]
+    const btnIntro = reg(
+      this.add
+        .rectangle(ANCHO / 2 - 140, 470, 230, 38, 0x1a122e, 0.96)
+        .setStrokeStyle(2, 0xffd600, 0.9)
+        .setDepth(42)
+        .setInteractive({ useHandCursor: true })
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2 - 140, 470, "RE-VER INTRO (PISTA K-08)", {
+          fontFamily: "sans-serif",
+          fontSize: "12px",
+          fontStyle: "bold",
+          color: "#ffd600",
+        })
+        .setOrigin(0.5)
+        .setDepth(43)
+    );
+
+    const btnCerrar = reg(
+      this.add
+        .rectangle(ANCHO / 2 + 140, 470, 200, 38, 0x00f0ff, 0.94)
+        .setStrokeStyle(2, 0xffffff, 0.95)
+        .setDepth(42)
+        .setInteractive({ useHandCursor: true })
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2 + 140, 470, "CERRAR [ESC]", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#090514",
+        })
+        .setOrigin(0.5)
+        .setDepth(43)
+    );
+
+    btnIntro.on("pointerdown", () => {
+      if (this.enTransicion) return;
+      this.enTransicion = true;
+      this.cerrarModalMenu();
+      SONIDO.uiConfirmar();
+      introYaMostrada = false;
+      transicionarAEscena(this, "IntroScene", {}, 260);
+    });
+    btnCerrar.on("pointerdown", () => {
+      SONIDO.uiMover();
+      this.cerrarModalMenu();
+    });
+  }
+
+  procesarTeclaCodigoNarrativo(evento) {
+    if (this.tipoModalMenu !== "archivos" || PROGRESO.tieneSecreto("sec_archivo_k08")) return;
+    const key = String(evento.key || "");
+    if (key === "Backspace") {
+      this.codigoNarrativoBuffer = this.codigoNarrativoBuffer.slice(0, -1);
+    } else if (/^[a-zA-Z0-9]$/.test(key)) {
+      if (this.codigoNarrativoBuffer.length >= 3) {
+        this.codigoNarrativoBuffer = "";
+      }
+      this.codigoNarrativoBuffer += key.toUpperCase();
+    } else {
+      return;
+    }
+
+    const visual = this.codigoNarrativoBuffer.padEnd(3, "_");
+    if (this.textoInputCodigoK08) {
+      this.textoInputCodigoK08.setText(`INTRODUCE CÓDIGO DE SERIE: ${visual}`);
+    }
+
+    const esperado =
+      (CONFIG_JUEGO.configSecretos && CONFIG_JUEGO.configSecretos.codigoNarrativo) || "K08";
+    if (this.codigoNarrativoBuffer === String(esperado).toUpperCase()) {
+      const res = PROGRESO.registrarSecreto("sec_archivo_k08");
+      if (res.nuevo) {
+        this.refrescarBarraSecretosYPaleta();
+        this.abrirModalArchivos();
+        mostrarOverlaySecreto(this, res.secreto, res.totalEncontrados, res.totalSecretos, {
+          compacto: false,
+        });
+      }
+    }
+  }
+
   crearSelectorDificultad() {
     const { ANCHO } = CONFIG_JUEGO;
 
@@ -3192,14 +5069,30 @@ class MenuScene extends Phaser.Scene {
     });
 
     this.textoDescDificultad = this.add
-      .text(ANCHO / 2, 236, "", {
+      .text(ANCHO / 2, 232, "", {
         fontFamily: "sans-serif",
-        fontSize: "14px",
+        fontSize: "13px",
         color: "#94a3b8",
       })
       .setOrigin(0.5);
 
+    this.textoNotaArcade = this.add
+      .text(ANCHO / 2, 250, "Arcade: dificultad por rival", {
+        fontFamily: "sans-serif",
+        fontSize: "12px",
+        fontStyle: "bold",
+        color: "#ffd600",
+      })
+      .setOrigin(0.5)
+      .setVisible(false);
+
     this.seleccionarDificultad(this.dificultadSeleccionada);
+  }
+
+  mostrarNotaArcade(visible) {
+    if (this.textoNotaArcade) {
+      this.textoNotaArcade.setVisible(Boolean(visible));
+    }
   }
 
   seleccionarDificultad(clave) {
@@ -3220,15 +5113,15 @@ class MenuScene extends Phaser.Scene {
 
   crearPanelControles() {
     const { ANCHO } = CONFIG_JUEGO;
-    const panelY = 342;
+    const panelY = 334;
 
-    const fondo = this.add.rectangle(ANCHO / 2, panelY, 760, 156, 0x0e0b18, 0.88);
+    const fondo = this.add.rectangle(ANCHO / 2, panelY, 760, 144, 0x0e0b18, 0.88);
     fondo.setStrokeStyle(2, 0x334155, 0.9);
 
     this.add
-      .text(ANCHO / 2, panelY - 58, "CONTROLES DEL JUGADOR", {
+      .text(ANCHO / 2, panelY - 54, "CONTROLES DEL JUGADOR", {
         fontFamily: "sans-serif",
-        fontSize: "15px",
+        fontSize: "14px",
         fontStyle: "bold",
         color: "#00f0ff",
         letterSpacing: 2,
@@ -3239,9 +5132,9 @@ class MenuScene extends Phaser.Scene {
     const colDerX = ANCHO / 2 + 30;
     const estiloTexto = {
       fontFamily: "sans-serif",
-      fontSize: "15px",
+      fontSize: "14px",
       color: "#f1f5f9",
-      lineSpacing: 8,
+      lineSpacing: 7,
     };
 
     const reduccionBloqueoPct = Math.round((1 - CONFIG_JUEGO.FACTOR_DANIO_BLOQUEO) * 100);
@@ -3263,53 +5156,73 @@ class MenuScene extends Phaser.Scene {
       "⚡  Nota      :  Especial requiere barra al 100%",
     ].join("\n");
 
-    this.add.text(colIzqX, panelY - 34, textoIzq, estiloTexto);
-    this.add.text(colDerX, panelY - 34, textoDer, estiloTexto);
+    this.add.text(colIzqX, panelY - 32, textoIzq, estiloTexto);
+    this.add.text(colDerX, panelY - 32, textoDer, estiloTexto);
   }
 
   crearIndicadorVersionBalance() {
     const { ANCHO, ALTO } = CONFIG_JUEGO;
     const ver = CONFIG_JUEGO.version || BALANCE_POR_DEFECTO.version;
+    const etiquetaDebug = esModoDebug() ? "[DEBUG · guardado aislado] · " : "";
     this.add
-      .text(ANCHO - 14, ALTO - 8, `balance v${ver}`, {
+      .text(ANCHO - 14, ALTO - 8, `${etiquetaDebug}balance v${ver}`, {
         fontFamily: "monospace",
         fontSize: "11px",
-        color: "#64748b",
+        color: esModoDebug() ? "#ffd600" : "#64748b",
       })
       .setOrigin(1, 1);
+
+    // Botón discreto de BORRAR TODO EL PROGRESO (esquina inferior izquierda, doble confirmación)
+    if (PROGRESO.tieneDatosPermanentes()) {
+      const btnBorrar = this.add
+        .rectangle(108, ALTO - 15, 192, 20, 0x1a0b16, 0.88)
+        .setStrokeStyle(1, 0xff2a54, 0.65)
+        .setInteractive({ useHandCursor: true });
+      const txtBorrar = this.add
+        .text(108, ALTO - 15, "BORRAR TODO EL PROGRESO", {
+          fontFamily: "monospace",
+          fontSize: "10px",
+          fontStyle: "bold",
+          color: "#94a3b8",
+        })
+        .setOrigin(0.5);
+
+      btnBorrar.on("pointerover", () => txtBorrar.setColor("#ff6b8b"));
+      btnBorrar.on("pointerout", () => txtBorrar.setColor("#94a3b8"));
+      btnBorrar.on("pointerdown", () => {
+        if (!this.tipoModalMenu) this.abrirModalBorrarProgreso(1);
+      });
+    }
+  }
+
+  formatearResumenRecords() {
+    const r = PROGRESO.datos.records || {};
+    const partes = [];
+    if (r.sinMejoras && r.sinMejoras.rango) {
+      partes.push(`PURO: ${r.sinMejoras.rango} (${r.sinMejoras.tiempoSeg}s)`);
+    }
+    if (r.conMejoras && r.conMejoras.rango) {
+      partes.push(`MEJ.: ${r.conMejoras.rango} (${r.conMejoras.tiempoSeg}s)`);
+    }
+    return partes.join("  |  ");
   }
 
   crearBotonInicio() {
     const { ANCHO } = CONFIG_JUEGO;
-    const btnY = 476;
+    const btnY = 472;
 
     // Botón izquierdo: Combate libre (sin cambios en su flujo)
     const botonLibre = this.add
-      .rectangle(ANCHO / 2 - 195, btnY, 360, 54, 0xff2a54, 0.95)
+      .rectangle(ANCHO / 2 - 225, btnY, 330, 52, 0xff2a54, 0.95)
       .setStrokeStyle(3, 0xffffff, 0.9)
       .setInteractive({ useHandCursor: true });
 
     const etiquetaLibre = this.add
-      .text(ANCHO / 2 - 195, btnY, "¡PELEAR AHORA!  [ ENTER ]", {
+      .text(ANCHO / 2 - 225, btnY, "¡PELEAR AHORA!  [ ENTER ]", {
         fontFamily: "sans-serif",
-        fontSize: "19px",
+        fontSize: "18px",
         fontStyle: "bold",
         color: "#ffffff",
-      })
-      .setOrigin(0.5);
-
-    // Botón derecho: Modo Arcade (escalera de 3 rivales)
-    const botonArcade = this.add
-      .rectangle(ANCHO / 2 + 195, btnY, 360, 54, 0x1a122e, 0.96)
-      .setStrokeStyle(3, 0xffd600, 0.95)
-      .setInteractive({ useHandCursor: true });
-
-    const etiquetaArcade = this.add
-      .text(ANCHO / 2 + 195, btnY, "⚡ MODO ARCADE  [ F ]", {
-        fontFamily: "sans-serif",
-        fontSize: "19px",
-        fontStyle: "bold",
-        color: "#ffd600",
       })
       .setOrigin(0.5);
 
@@ -3322,14 +5235,520 @@ class MenuScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    botonLibre.on("pointerdown", () => this.iniciarCombate());
-    botonArcade.on("pointerdown", () => this.iniciarModoArcade());
+    botonLibre.on("pointerdown", () => {
+      if (!this.tipoModalMenu) this.iniciarCombate();
+    });
+
+    // Zona derecha: Modo Arcade (Continuar + Nuevo / Completado + Récords / Nuevo)
+    const arcX = ANCHO / 2 + 195;
+    const hayProgreso = PROGRESO.tieneProgresoGuardado();
+    const resumenRec = this.formatearResumenRecords();
+
+    if (hayProgreso) {
+      const cap = PROGRESO.datos.capituloActual;
+      const idxEnc = PROGRESO.datos.indiceEncuentro;
+      const encInfo = obtenerEncuentroArcade(cap, idxEnc);
+      const nombreRival =
+        encInfo && encInfo.rival
+          ? encInfo.rival.esJefe && cap < 3
+            ? "???"
+            : encInfo.rival.nombre
+          : "???";
+      const tagModo =
+        PROGRESO.datos.corrida && PROGRESO.datos.corrida.iniciada
+          ? PROGRESO.datos.corrida.usaMejoras
+            ? " · MEJ."
+            : " · PURO"
+          : "";
+
+      const botonContinuar = this.add
+        .rectangle(arcX, 456, 430, 42, 0x1a122e, 0.96)
+        .setStrokeStyle(2.5, 0xffd600, 0.95)
+        .setInteractive({ useHandCursor: true });
+
+      this.add
+        .text(arcX, 456, `⚡ CONTINUAR ARCADE · Cap. ${cap} · ${nombreRival}${tagModo} [F]`, {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#ffd600",
+        })
+        .setOrigin(0.5);
+
+      const botonNuevo = this.add
+        .rectangle(arcX, 502, 230, 32, 0x160e26, 0.95)
+        .setStrokeStyle(1.5, 0x00f0ff, 0.85)
+        .setInteractive({ useHandCursor: true });
+
+      this.add
+        .text(arcX, 502, "NUEVO ARCADE  [ N ]", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#00f0ff",
+        })
+        .setOrigin(0.5);
+
+      botonContinuar.on("pointerover", () => this.mostrarNotaArcade(true));
+      botonContinuar.on("pointerout", () => this.mostrarNotaArcade(false));
+      botonNuevo.on("pointerover", () => this.mostrarNotaArcade(true));
+      botonNuevo.on("pointerout", () => this.mostrarNotaArcade(false));
+
+      botonContinuar.on("pointerdown", () => {
+        if (!this.tipoModalMenu) this.solicitarContinuarArcade();
+      });
+      botonNuevo.on("pointerdown", () => {
+        if (!this.tipoModalMenu) this.abrirModalReinicioEscalera();
+      });
+    } else if (resumenRec) {
+      this.add
+        .rectangle(arcX, 436, 430, 26, 0x0a1f16, 0.92)
+        .setStrokeStyle(1.5, 0x00e676, 0.9);
+      this.add
+        .text(arcX, 436, `ARCADE COMPLETADO ✓ · ${resumenRec}`, {
+          fontFamily: "sans-serif",
+          fontSize: "11px",
+          fontStyle: "bold",
+          color: "#4ade80",
+        })
+        .setOrigin(0.5);
+
+      const botonArcade = this.add
+        .rectangle(arcX, 480, 420, 48, 0x1a122e, 0.96)
+        .setStrokeStyle(3, 0xffd600, 0.95)
+        .setInteractive({ useHandCursor: true });
+
+      this.add
+        .text(arcX, 480, "⚡ NUEVO ARCADE  [ F ]", {
+          fontFamily: "sans-serif",
+          fontSize: "18px",
+          fontStyle: "bold",
+          color: "#ffd600",
+        })
+        .setOrigin(0.5);
+
+      botonArcade.on("pointerover", () => this.mostrarNotaArcade(true));
+      botonArcade.on("pointerout", () => this.mostrarNotaArcade(false));
+      botonArcade.on("pointerdown", () => {
+        if (!this.tipoModalMenu) this.abrirModalElegirMejoras(true);
+      });
+    } else {
+      const botonArcade = this.add
+        .rectangle(arcX, btnY, 400, 52, 0x1a122e, 0.96)
+        .setStrokeStyle(3, 0xffd600, 0.95)
+        .setInteractive({ useHandCursor: true });
+
+      this.add
+        .text(arcX, btnY, "⚡ MODO ARCADE  [ F ]", {
+          fontFamily: "sans-serif",
+          fontSize: "19px",
+          fontStyle: "bold",
+          color: "#ffd600",
+        })
+        .setOrigin(0.5);
+
+      botonArcade.on("pointerover", () => this.mostrarNotaArcade(true));
+      botonArcade.on("pointerout", () => this.mostrarNotaArcade(false));
+      botonArcade.on("pointerdown", () => {
+        if (!this.tipoModalMenu) this.abrirModalElegirMejoras(true);
+      });
+    }
+  }
+
+  registrarElementoModal(obj) {
+    this.elementosConfirmacion.push(obj);
+    return obj;
+  }
+
+  cerrarModalMenu() {
+    this.tipoModalMenu = null;
+    if (Array.isArray(this.elementosConfirmacion)) {
+      for (let i = this.elementosConfirmacion.length - 1; i >= 0; i--) {
+        const obj = this.elementosConfirmacion[i];
+        if (obj && typeof obj.destroy === "function") {
+          obj.destroy();
+        }
+      }
+      this.elementosConfirmacion = [];
+    }
+  }
+
+  // Modal 1: Reiniciar solo la escalera (conserva Dash, mejoras permanentes y créditos)
+  abrirModalReinicioEscalera() {
+    if (this.enTransicion) return;
+    this.cerrarModalMenu();
+    this.tipoModalMenu = "confirmar_reinicio";
+    SONIDO.uiMover();
+
+    const { ANCHO, ALTO } = CONFIG_JUEGO;
+    const reg = (o) => this.registrarElementoModal(o);
+
+    reg(this.add.rectangle(ANCHO / 2, ALTO / 2, ANCHO, ALTO, 0x05020d, 0.8).setDepth(40).setInteractive());
+    reg(
+      this.add
+        .rectangle(ANCHO / 2, ALTO / 2, 540, 220, 0x110b22, 0.98)
+        .setStrokeStyle(2.5, 0xffd600, 0.95)
+        .setDepth(41)
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2, ALTO / 2 - 66, "⚠ NUEVO ARCADE", {
+          fontFamily: "Impact, 'Arial Black', sans-serif",
+          fontSize: "30px",
+          color: "#ffd600",
+        })
+        .setOrigin(0.5)
+        .setDepth(42)
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2, ALTO / 2 - 18, "¿Reiniciar la escalera? [S] Sí / [N] No", {
+          fontFamily: "sans-serif",
+          fontSize: "18px",
+          fontStyle: "bold",
+          color: "#ffffff",
+        })
+        .setOrigin(0.5)
+        .setDepth(42)
+    );
+    reg(
+      this.add
+        .text(
+          ANCHO / 2,
+          ALTO / 2 + 16,
+          "Conservas tu Dash, mejoras permanentes, créditos y récords.",
+          {
+            fontFamily: "sans-serif",
+            fontSize: "13px",
+            color: "#4ade80",
+          }
+        )
+        .setOrigin(0.5)
+        .setDepth(42)
+    );
+
+    const btnSi = reg(
+      this.add
+        .rectangle(ANCHO / 2 - 110, ALTO / 2 + 68, 185, 42, 0x26101c, 0.96)
+        .setStrokeStyle(2, 0xffd600, 0.9)
+        .setDepth(42)
+        .setInteractive({ useHandCursor: true })
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2 - 110, ALTO / 2 + 68, "[S] SÍ, REINICIAR", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#ffd600",
+        })
+        .setOrigin(0.5)
+        .setDepth(43)
+    );
+
+    const btnNo = reg(
+      this.add
+        .rectangle(ANCHO / 2 + 110, ALTO / 2 + 68, 185, 42, 0x00f0ff, 0.94)
+        .setStrokeStyle(2.5, 0xffffff, 0.95)
+        .setDepth(42)
+        .setInteractive({ useHandCursor: true })
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2 + 110, ALTO / 2 + 68, "[N] NO (POR DEFECTO)", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#090514",
+        })
+        .setOrigin(0.5)
+        .setDepth(43)
+    );
+
+    btnSi.on("pointerdown", () => this.abrirModalElegirMejoras(true));
+    btnNo.on("pointerdown", () => {
+      SONIDO.uiMover();
+      this.cerrarModalMenu();
+    });
+  }
+
+  // Modal 2: Elegir USAR MEJORAS [SÍ] vs [NO] (CORRIDA PURA)
+  abrirModalElegirMejoras(esReinicio) {
+    if (this.enTransicion) return;
+    this.cerrarModalMenu();
+    this.tipoModalMenu = "elegir_mejoras";
+    this.esReinicioModal = Boolean(esReinicio);
+    SONIDO.uiMover();
+
+    const { ANCHO, ALTO } = CONFIG_JUEGO;
+    const reg = (o) => this.registrarElementoModal(o);
+
+    reg(this.add.rectangle(ANCHO / 2, ALTO / 2, ANCHO, ALTO, 0x05020d, 0.82).setDepth(40).setInteractive());
+    reg(
+      this.add
+        .rectangle(ANCHO / 2, ALTO / 2, 600, 246, 0x110b22, 0.98)
+        .setStrokeStyle(2.5, 0x00f0ff, 0.95)
+        .setDepth(41)
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2, ALTO / 2 - 80, "⚡ REGLAS DE LA CORRIDA ARCADE", {
+          fontFamily: "Impact, 'Arial Black', sans-serif",
+          fontSize: "28px",
+          color: "#00f0ff",
+        })
+        .setOrigin(0.5)
+        .setDepth(42)
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2, ALTO / 2 - 36, "USAR MEJORAS:  [S] SÍ   /   [N] NO (CORRIDA PURA)", {
+          fontFamily: "sans-serif",
+          fontSize: "17px",
+          fontStyle: "bold",
+          color: "#ffffff",
+        })
+        .setOrigin(0.5)
+        .setDepth(42)
+    );
+    reg(
+      this.add
+        .text(
+          ANCHO / 2,
+          ALTO / 2 + 10,
+          "• [S] SÍ: Aplica tus mejoras permanentes y habilita la tienda (Récord CON MEJORAS).\n• [N] NO: Valores base (Dash permitido), tienda bloqueada (Récord SIN MEJORAS).",
+          {
+            fontFamily: "sans-serif",
+            fontSize: "13px",
+            color: "#cbd5e1",
+            align: "left",
+            lineSpacing: 6,
+          }
+        )
+        .setOrigin(0.5)
+        .setDepth(42)
+    );
+
+    const btnSi = reg(
+      this.add
+        .rectangle(ANCHO / 2 - 130, ALTO / 2 + 78, 220, 44, 0xffd600, 0.94)
+        .setStrokeStyle(2.5, 0xffffff, 0.95)
+        .setDepth(42)
+        .setInteractive({ useHandCursor: true })
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2 - 130, ALTO / 2 + 78, "[S] SÍ · CON MEJORAS", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#090514",
+        })
+        .setOrigin(0.5)
+        .setDepth(43)
+    );
+
+    const btnNo = reg(
+      this.add
+        .rectangle(ANCHO / 2 + 130, ALTO / 2 + 78, 220, 44, 0x162238, 0.96)
+        .setStrokeStyle(2.5, 0x00e676, 0.95)
+        .setDepth(42)
+        .setInteractive({ useHandCursor: true })
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2 + 130, ALTO / 2 + 78, "[N] NO · CORRIDA PURA", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#4ade80",
+        })
+        .setOrigin(0.5)
+        .setDepth(43)
+    );
+
+    btnSi.on("pointerdown", () => this.confirmarModoCorrida(true));
+    btnNo.on("pointerdown", () => this.confirmarModoCorrida(false));
+  }
+
+  // Modal 3: Doble confirmación para BORRAR TODO EL PROGRESO
+  abrirModalBorrarProgreso(paso) {
+    if (this.enTransicion) return;
+    this.cerrarModalMenu();
+    this.tipoModalMenu = paso === 2 ? "borrar_paso2" : "borrar_paso1";
+    SONIDO.uiMover();
+
+    const { ANCHO, ALTO } = CONFIG_JUEGO;
+    const reg = (o) => this.registrarElementoModal(o);
+    const esPaso2 = paso === 2;
+
+    reg(this.add.rectangle(ANCHO / 2, ALTO / 2, ANCHO, ALTO, 0x05020d, 0.84).setDepth(40).setInteractive());
+    reg(
+      this.add
+        .rectangle(ANCHO / 2, ALTO / 2, 560, 226, 0x1a0914, 0.98)
+        .setStrokeStyle(2.5, 0xff2a54, 0.98)
+        .setDepth(41)
+    );
+    reg(
+      this.add
+        .text(
+          ANCHO / 2,
+          ALTO / 2 - 68,
+          esPaso2 ? "🚨 CONFIRMACIÓN FINAL (2/2)" : "⚠ BORRAR TODO EL PROGRESO (1/2)",
+          {
+            fontFamily: "Impact, 'Arial Black', sans-serif",
+            fontSize: "28px",
+            color: "#ff2a54",
+          }
+        )
+        .setOrigin(0.5)
+        .setDepth(42)
+    );
+    reg(
+      this.add
+        .text(
+          ANCHO / 2,
+          ALTO / 2 - 18,
+          esPaso2
+            ? "¡Acción irreversible! ¿Confirmar borrado total? [S] Sí / [N] No"
+            : "¿Borrar TODO el progreso permanente? [S] Sí / [N] No",
+          {
+            fontFamily: "sans-serif",
+            fontSize: "16px",
+            fontStyle: "bold",
+            color: "#ffffff",
+          }
+        )
+        .setOrigin(0.5)
+        .setDepth(42)
+    );
+    reg(
+      this.add
+        .text(
+          ANCHO / 2,
+          ALTO / 2 + 16,
+          "Se eliminarán créditos, habilidad Dash, mejoras compradas y récords.",
+          {
+            fontFamily: "sans-serif",
+            fontSize: "13px",
+            color: "#fca5a5",
+          }
+        )
+        .setOrigin(0.5)
+        .setDepth(42)
+    );
+
+    const btnSi = reg(
+      this.add
+        .rectangle(ANCHO / 2 - 115, ALTO / 2 + 68, 195, 42, 0x3b0a1e, 0.96)
+        .setStrokeStyle(2, 0xff2a54, 0.95)
+        .setDepth(42)
+        .setInteractive({ useHandCursor: true })
+    );
+    reg(
+      this.add
+        .text(
+          ANCHO / 2 - 115,
+          ALTO / 2 + 68,
+          esPaso2 ? "[S] BORRAR TODO" : "[S] SÍ, CONTINUAR",
+          {
+            fontFamily: "sans-serif",
+            fontSize: "13px",
+            fontStyle: "bold",
+            color: "#ff6b8b",
+          }
+        )
+        .setOrigin(0.5)
+        .setDepth(43)
+    );
+
+    const btnNo = reg(
+      this.add
+        .rectangle(ANCHO / 2 + 115, ALTO / 2 + 68, 195, 42, 0x00f0ff, 0.94)
+        .setStrokeStyle(2.5, 0xffffff, 0.95)
+        .setDepth(42)
+        .setInteractive({ useHandCursor: true })
+    );
+    reg(
+      this.add
+        .text(ANCHO / 2 + 115, ALTO / 2 + 68, "[N] NO (POR DEFECTO)", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#090514",
+        })
+        .setOrigin(0.5)
+        .setDepth(43)
+    );
+
+    btnSi.on("pointerdown", () => {
+      if (esPaso2) {
+        this.ejecutarBorradoTotal();
+      } else {
+        this.abrirModalBorrarProgreso(2);
+      }
+    });
+    btnNo.on("pointerdown", () => {
+      SONIDO.uiMover();
+      this.cerrarModalMenu();
+    });
+  }
+
+  ejecutarBorradoTotal() {
+    this.cerrarModalMenu();
+    PROGRESO.borrarTodoElProgreso();
+    SONIDO.uiConfirmar();
+    this.scene.restart({ dificultad: this.dificultadSeleccionada });
+  }
+
+  solicitarContinuarArcade() {
+    if (this.enTransicion) return;
+    // Si la corrida aún no empezó, preguntar USAR MEJORAS: [SÍ] / [NO]
+    if (!PROGRESO.datos.corrida || !PROGRESO.datos.corrida.iniciada) {
+      this.abrirModalElegirMejoras(false);
+      return;
+    }
+    this.continuarModoArcade();
+  }
+
+  confirmarModoCorrida(usaMejoras) {
+    const modoReinicio = this.esReinicioModal;
+    this.cerrarModalMenu();
+    if (modoReinicio) {
+      this.iniciarNuevoArcade(usaMejoras);
+    } else {
+      PROGRESO.configurarModoCorrida(usaMejoras);
+      this.continuarModoArcade();
+    }
+  }
+
+  mostrarAvisoDebugCreditos() {
+    const { ANCHO } = CONFIG_JUEGO;
+    const txt = this.add
+      .text(ANCHO - 18, 24, `+100 CR [DEBUG] (Total: ${PROGRESO.datos.creditos} CR)`, {
+        fontFamily: "monospace",
+        fontSize: "13px",
+        fontStyle: "bold",
+        color: "#00e676",
+        stroke: "#000000",
+        strokeThickness: 3,
+      })
+      .setOrigin(1, 0.5)
+      .setDepth(50);
+    this.tweens.add({
+      targets: txt,
+      y: 12,
+      alpha: 0,
+      duration: 900,
+      onComplete: () => txt.destroy(),
+    });
   }
 
   configurarTecladoMenu() {
     const orden = ["facil", "normal", "dificil"];
 
     this.input.keyboard.on("keydown-LEFT", () => {
+      if (this.tipoModalMenu) return;
       const idx = orden.indexOf(this.dificultadSeleccionada);
       const nuevo = orden[(idx - 1 + orden.length) % orden.length];
       SONIDO.uiMover();
@@ -3337,6 +5756,7 @@ class MenuScene extends Phaser.Scene {
     });
 
     this.input.keyboard.on("keydown-RIGHT", () => {
+      if (this.tipoModalMenu) return;
       const idx = orden.indexOf(this.dificultadSeleccionada);
       const nuevo = orden[(idx + 1) % orden.length];
       SONIDO.uiMover();
@@ -3344,6 +5764,7 @@ class MenuScene extends Phaser.Scene {
     });
 
     this.input.keyboard.on("keydown-A", () => {
+      if (this.tipoModalMenu) return;
       const idx = orden.indexOf(this.dificultadSeleccionada);
       const nuevo = orden[(idx - 1 + orden.length) % orden.length];
       SONIDO.uiMover();
@@ -3351,16 +5772,95 @@ class MenuScene extends Phaser.Scene {
     });
 
     this.input.keyboard.on("keydown-D", () => {
+      if (this.tipoModalMenu) return;
       const idx = orden.indexOf(this.dificultadSeleccionada);
       const nuevo = orden[(idx + 1) % orden.length];
       SONIDO.uiMover();
       this.seleccionarDificultad(nuevo);
     });
 
-    this.input.keyboard.on("keydown-ENTER", () => this.iniciarCombate());
-    this.input.keyboard.on("keydown-SPACE", () => this.iniciarCombate());
-    this.input.keyboard.on("keydown-F", () => this.iniciarModoArcade());
-    this.input.keyboard.on("keydown-M", () => SONIDO.alternarSilencio());
+    this.input.keyboard.on("keydown-ENTER", () => {
+      if (this.tipoModalMenu === "archivos") return;
+      if (this.tipoModalMenu) {
+        if (this.tipoModalMenu !== "elegir_mejoras") {
+          // En confirmaciones de borrado/reinicio, por defecto queda en No
+          SONIDO.uiMover();
+          this.cerrarModalMenu();
+        }
+        return;
+      }
+      this.iniciarCombate();
+    });
+    this.input.keyboard.on("keydown-SPACE", () => {
+      if (this.tipoModalMenu) return;
+      this.iniciarCombate();
+    });
+    this.input.keyboard.on("keydown-G", () => {
+      if (this.tipoModalMenu) return;
+      this.abrirModalArchivos();
+    });
+    this.input.keyboard.on("keydown-T", () => {
+      if (this.tipoModalMenu) return;
+      this.ciclarPaletaKAI();
+    });
+    this.input.keyboard.on("keydown-F", () => {
+      if (this.tipoModalMenu) return;
+      if (PROGRESO.tieneProgresoGuardado()) {
+        this.solicitarContinuarArcade();
+      } else {
+        this.abrirModalElegirMejoras(true);
+      }
+    });
+    this.input.keyboard.on("keydown-N", () => {
+      if (this.tipoModalMenu === "archivos") return;
+      if (this.tipoModalMenu === "elegir_mejoras") {
+        this.confirmarModoCorrida(false);
+        return;
+      }
+      if (this.tipoModalMenu) {
+        SONIDO.uiMover();
+        this.cerrarModalMenu();
+        return;
+      }
+      if (PROGRESO.tieneProgresoGuardado()) {
+        this.abrirModalReinicioEscalera();
+      }
+    });
+    this.input.keyboard.on("keydown-S", () => {
+      if (this.tipoModalMenu === "archivos") return;
+      if (this.tipoModalMenu === "confirmar_reinicio") {
+        this.abrirModalElegirMejoras(true);
+      } else if (this.tipoModalMenu === "elegir_mejoras") {
+        this.confirmarModoCorrida(true);
+      } else if (this.tipoModalMenu === "borrar_paso1") {
+        this.abrirModalBorrarProgreso(2);
+      } else if (this.tipoModalMenu === "borrar_paso2") {
+        this.ejecutarBorradoTotal();
+      }
+    });
+    this.input.keyboard.on("keydown-ESC", () => {
+      if (this.tipoModalMenu) {
+        SONIDO.uiMover();
+        this.cerrarModalMenu();
+      }
+    });
+    this.input.keyboard.on("keydown-NINE", () => {
+      if (this.tipoModalMenu === "archivos") return;
+      if (esModoDebug()) {
+        PROGRESO.sumarCreditosDebug(100);
+        SONIDO.uiConfirmar();
+        this.mostrarAvisoDebugCreditos();
+      }
+    });
+    this.input.keyboard.on("keydown-M", () => {
+      if (this.tipoModalMenu === "archivos") return;
+      SONIDO.alternarSilencio();
+    });
+    this.input.keyboard.on("keydown", (evento) => {
+      if (this.tipoModalMenu === "archivos") {
+        this.procesarTeclaCodigoNarrativo(evento);
+      }
+    });
   }
 
   iniciarCombate() {
@@ -3372,7 +5872,7 @@ class MenuScene extends Phaser.Scene {
     transicionarAEscena(this, "FightScene", { dificultad: this.dificultadSeleccionada }, 320);
   }
 
-  iniciarModoArcade() {
+  continuarModoArcade() {
     if (this.enTransicion) return;
     this.enTransicion = true;
     SONIDO.uiConfirmar();
@@ -3381,17 +5881,27 @@ class MenuScene extends Phaser.Scene {
       this,
       "NextRivalScene",
       {
-        indiceRival: 0,
-        estadisticasArcade: {
-          golpesJugador: 0,
-          golpesCPU: 0,
-          golpesBloqueadosJugador: 0,
-          especialesJugador: 0,
-          danoJugador: 0,
-          danoCPU: 0,
-          comboMaxJugador: 0,
-        },
-        historialArcade: [],
+        vista: "valle",
+        capituloActual: PROGRESO.datos.capituloActual,
+        indiceEncuentro: PROGRESO.datos.indiceEncuentro,
+      },
+      320
+    );
+  }
+
+  iniciarNuevoArcade(usaMejoras = true) {
+    if (this.enTransicion) return;
+    this.enTransicion = true;
+    SONIDO.uiConfirmar();
+    PROGRESO.reiniciarArcade(usaMejoras);
+
+    transicionarAEscena(
+      this,
+      "NextRivalScene",
+      {
+        vista: "capitulo",
+        capituloActual: 1,
+        indiceEncuentro: 0,
       },
       320
     );
@@ -3399,7 +5909,8 @@ class MenuScene extends Phaser.Scene {
 }
 
 // ============================================================================
-// 5C. ESCENA INTERMEDIA ARCADE: SIGUIENTE RIVAL (NextRivalScene)
+// 5C. ESCENA HUB ARCADE: CAPÍTULO / VALLE / CELEBRACIÓN (NextRivalScene)
+// Reutiliza una sola escena con 3 vistas y limpieza total al cambiar de vista.
 // ============================================================================
 class NextRivalScene extends Phaser.Scene {
   constructor() {
@@ -3407,36 +5918,39 @@ class NextRivalScene extends Phaser.Scene {
   }
 
   init(data) {
-    this.indiceRival = (data && data.indiceRival) || 0;
-    this.estadisticasArcade = (data && data.estadisticasArcade) || {
-      golpesJugador: 0,
-      golpesCPU: 0,
-      golpesBloqueadosJugador: 0,
-      especialesJugador: 0,
-      danoJugador: 0,
-      danoCPU: 0,
-      comboMaxJugador: 0,
-    };
-    this.historialArcade = (data && data.historialArcade) || [];
+    const d = data || {};
+    this.vistaActual = d.vista || "valle";
+    this.capituloActual =
+      typeof d.capituloActual === "number" ? d.capituloActual : PROGRESO.datos.capituloActual || 1;
+    this.indiceEncuentro =
+      typeof d.indiceEncuentro === "number"
+        ? d.indiceEncuentro
+        : PROGRESO.datos.indiceEncuentro || 0;
+    this.capituloCompletado = d.capituloCompletado || null;
+    this.resultadoCapitulo = d.resultadoCapitulo || null;
+    this.creditosEncuentro = d.creditosEncuentro || null;
+    this.secretoRecienGanado = d.secretoRecienGanado || null;
+    this.puedeContinuarCelebracion = false;
+    this.objetosVista = [];
     this.enTransicion = false;
   }
 
   create() {
     window.focus();
-    this.input.on("pointerdown", () => {
+    this.onPointerFocus = () => {
       window.focus();
       SONIDO.iniciar();
-    });
+    };
+    this.input.on("pointerdown", this.onPointerFocus);
 
     this.events.once("shutdown", () => {
-      if (this.input && this.input.keyboard) {
-        this.input.keyboard.removeAllListeners();
+      this.limpiarVistaActual();
+      if (this.input && this.onPointerFocus) {
+        this.input.off("pointerdown", this.onPointerFocus);
       }
-      if (this.time) {
-        this.time.removeAllEvents();
-      }
-      if (this.tweens) {
-        this.tweens.killAll();
+      if (this.fondoEstatico && this.fondoEstatico.destroy) {
+        this.fondoEstatico.destroy();
+        this.fondoEstatico = null;
       }
     });
 
@@ -3444,180 +5958,1113 @@ class NextRivalScene extends Phaser.Scene {
     if (this.cameras.main.fadeEffect) {
       this.cameras.main.fadeEffect.reset();
     }
-    this.cameras.main.fadeIn(320, 0, 0, 0);
+    this.cameras.main.fadeIn(300, 0, 0, 0);
 
     SONIDO.restaurarEfectosMusica();
     SONIDO.iniciarMusica("menu", 350);
 
     const { ANCHO, ALTO } = CONFIG_JUEGO;
-    const rival = CONFIG_JUEGO.RIVALES[this.indiceRival] || CONFIG_JUEGO.RIVALES[0];
+    // Fondo synthwave oscuro persistente (único elemento fuera de objetosVista)
+    this.fondoEstatico = this.add.graphics();
+    this.fondoEstatico.fillGradientStyle(0x090514, 0x090514, 0x220c33, 0x10081f, 1);
+    this.fondoEstatico.fillRect(0, 0, ANCHO, ALTO);
 
-    // Fondo synthwave oscuro
-    const g = this.add.graphics();
-    g.fillGradientStyle(0x090514, 0x090514, 0x220c33, 0x10081f, 1);
-    g.fillRect(0, 0, ANCHO, ALTO);
+    this.mostrarVista(this.vistaActual);
 
-    // Encabezado
-    const tituloSup = rival.esJefe ? "⚡ COMBATE FINAL — JEFE ⚡" : "⚡ MODO ARCADE — SIGUIENTE RIVAL ⚡";
-    this.add
-      .text(ANCHO / 2, 42, tituloSup, {
-        fontFamily: "Impact, 'Arial Black', sans-serif",
-        fontSize: "34px",
-        color: "#ffffff",
-        stroke: rival.colorHex,
-        strokeThickness: 6,
-      })
-      .setOrigin(0.5);
+    if (this.secretoRecienGanado && this.secretoRecienGanado.secreto) {
+      const s = this.secretoRecienGanado;
+      this.secretoRecienGanado = null;
+      mostrarOverlaySecreto(this, s.secreto, s.totalEncontrados, s.totalSecretos, {
+        compacto: false,
+      });
+    }
+  }
 
-    // Escalera de 3 rivales (1/3, 2/3, JEFE)
-    const ladderY = 104;
-    const espaciado = 250;
-    CONFIG_JUEGO.RIVALES.forEach((r, idx) => {
-      const x = ANCHO / 2 + (idx - 1) * espaciado;
-      const derrotado = idx < this.indiceRival;
-      const actual = idx === this.indiceRival;
+  // Registra un objeto de la vista actual para destruirlo al cambiar de vista o salir
+  agregarVista(obj) {
+    if (obj) {
+      this.objetosVista.push(obj);
+    }
+    return obj;
+  }
 
-      const colorBorde = derrotado ? 0x334155 : actual ? r.colorPrimario : 0x1e293b;
-      const alphaFondo = derrotado ? 0.45 : actual ? 0.94 : 0.6;
+  // Destruye objetos, partículas, tweens, timers y listeners de la vista actual
+  limpiarVistaActual() {
+    if (this.tweens) {
+      this.tweens.killAll();
+    }
+    if (this.time) {
+      this.time.removeAllEvents();
+    }
+    if (this.input && this.input.keyboard) {
+      this.input.keyboard.removeAllListeners();
+    }
+    if (Array.isArray(this.objetosVista)) {
+      for (let i = this.objetosVista.length - 1; i >= 0; i--) {
+        const obj = this.objetosVista[i];
+        if (obj && typeof obj.destroy === "function") {
+          obj.destroy();
+        }
+      }
+      this.objetosVista = [];
+    }
+  }
 
+  mostrarVista(tipoVista) {
+    this.limpiarVistaActual();
+    this.vistaActual = tipoVista;
+    this.enTransicion = false;
+
+    if (tipoVista === "capitulo") {
+      this.construirVistaCapitulo();
+    } else if (tipoVista === "celebracion") {
+      this.construirVistaCelebracion();
+    } else {
+      this.construirVistaValle();
+    }
+
+    if (this.input && this.input.keyboard) {
+      this.input.keyboard.on("keydown-M", () => SONIDO.alternarSilencio());
+      this.input.keyboard.on("keydown-NINE", () => {
+        if (esModoDebug()) {
+          PROGRESO.sumarCreditosDebug(100);
+          SONIDO.uiConfirmar();
+          if (this.vistaActual !== "celebracion") {
+            this.mostrarVista(this.vistaActual);
+          }
+        }
+      });
+    }
+  }
+
+  obtenerCapituloPorNumero(num) {
+    return (
+      CONFIG_JUEGO.CAPITULOS.find((c) => c.capitulo === num) || CONFIG_JUEGO.CAPITULOS[0]
+    );
+  }
+
+  // Escalera agrupada por capítulos: vencidos en verde apagado con ✓, actual parpadeando,
+  // futuros en gris con "???" y jefe como "JEFE ???" hasta llegar al Capítulo 3.
+  dibujarEscaleraAgrupada(yBase) {
+    const { ANCHO } = CONFIG_JUEGO;
+    const caps = CONFIG_JUEGO.CAPITULOS;
+    const anchoBloque = 286;
+    const espacioBloques = 18;
+    const anchoTotal = caps.length * anchoBloque + (caps.length - 1) * espacioBloques;
+    const inicioX = (ANCHO - anchoTotal) / 2;
+
+    caps.forEach((cap, idxCap) => {
+      const bx = inicioX + idxCap * (anchoBloque + espacioBloques) + anchoBloque / 2;
+      const esCapActual = cap.capitulo === this.capituloActual;
+      const esCapCompletado = cap.capitulo < this.capituloActual;
+
+      // Marco de capítulo
+      this.agregarVista(
+        this.add
+          .rectangle(bx, yBase, anchoBloque, 68, 0x0e0a1a, esCapActual ? 0.94 : 0.72)
+          .setStrokeStyle(
+            esCapActual ? 2 : 1,
+            esCapActual ? 0x00f0ff : esCapCompletado ? 0x00e676 : 0x334155,
+            esCapActual ? 0.95 : 0.55
+          )
+      );
+
+      this.agregarVista(
+        this.add
+          .text(bx, yBase - 21, `CAP. ${cap.capitulo} · ${cap.nombre}`, {
+            fontFamily: "sans-serif",
+            fontSize: "11px",
+            fontStyle: "bold",
+            color: esCapActual ? "#00f0ff" : esCapCompletado ? "#4ade80" : "#64748b",
+            letterSpacing: 1,
+          })
+          .setOrigin(0.5)
+      );
+
+      const encs = cap.encuentros || [];
+      const anchoNodo = Math.floor((anchoBloque - 20 - (encs.length - 1) * 6) / encs.length);
+      const inicioNodoX = bx - (anchoBloque - 20) / 2 + anchoNodo / 2;
+
+      encs.forEach((enc, idxEnc) => {
+        const nx = inicioNodoX + idxEnc * (anchoNodo + 6);
+        const ny = yBase + 10;
+        const vencido =
+          cap.capitulo < this.capituloActual ||
+          (cap.capitulo === this.capituloActual && idxEnc < this.indiceEncuentro);
+        const actual =
+          cap.capitulo === this.capituloActual && idxEnc === this.indiceEncuentro;
+        const rivalBase =
+          CONFIG_JUEGO.RIVALES.find((r) => r.id === enc.rivalId) || CONFIG_JUEGO.RIVALES[0];
+
+        let textoNodo = "";
+        let colorTexto = "#64748b";
+        let colorBorde = 0x334155;
+        let colorFondo = 0x110c1f;
+
+        if (vencido) {
+          textoNodo = `${enc.etiqueta} ${rivalBase.nombre} ✓`;
+          colorTexto = "#4ade80";
+          colorBorde = 0x166534;
+          colorFondo = 0x0a1f16;
+        } else if (actual) {
+          textoNodo = `${enc.etiqueta} ${rivalBase.nombre}`;
+          colorTexto = rivalBase.colorHex || "#ffd600";
+          colorBorde = rivalBase.colorPrimario || 0xffd600;
+          colorFondo = 0x1b1230;
+        } else {
+          // Futuros en gris con "???"; el jefe se muestra como "JEFE ???" hasta Cap. 3
+          if (rivalBase.esJefe) {
+            textoNodo = this.capituloActual >= 3 ? `JEFE ${rivalBase.nombre}` : "JEFE ???";
+          } else {
+            textoNodo = `${enc.etiqueta} ???`;
+          }
+          colorTexto = "#64748b";
+          colorBorde = 0x1e293b;
+          colorFondo = 0x0d0917;
+        }
+
+        const caja = this.agregarVista(
+          this.add
+            .rectangle(nx, ny, anchoNodo, 28, colorFondo, vencido ? 0.65 : actual ? 0.96 : 0.6)
+            .setStrokeStyle(actual ? 2 : 1, colorBorde, actual ? 1 : 0.7)
+        );
+        const txt = this.agregarVista(
+          this.add
+            .text(nx, ny, textoNodo, {
+              fontFamily: "sans-serif",
+              fontSize: encs.length >= 3 ? "10px" : "11px",
+              fontStyle: "bold",
+              color: colorTexto,
+            })
+            .setOrigin(0.5)
+        );
+
+        if (actual) {
+          this.tweens.add({
+            targets: [caja, txt],
+            alpha: 0.48,
+            duration: 550,
+            yoyo: true,
+            repeat: -1,
+          });
+        }
+      });
+    });
+  }
+
+  // ==========================================================================
+  // VISTA 1: PRESENTACIÓN DE CAPÍTULO ("capitulo")
+  // ==========================================================================
+  construirVistaCapitulo() {
+    const { ANCHO } = CONFIG_JUEGO;
+    const cap = this.obtenerCapituloPorNumero(this.capituloActual);
+
+    this.agregarVista(
       this.add
-        .rectangle(x, ladderY, 210, 48, 0x110c1f, alphaFondo)
-        .setStrokeStyle(actual ? 3 : 1.5, colorBorde, actual ? 1 : 0.7);
+        .text(ANCHO / 2, 40, `CAPÍTULO ${cap.capitulo} · ${cap.nombre}`, {
+          fontFamily: "Impact, 'Arial Black', sans-serif",
+          fontSize: "40px",
+          color: "#ffffff",
+          stroke: "#00f0ff",
+          strokeThickness: 7,
+        })
+        .setOrigin(0.5)
+    );
 
-      const textoEtiqueta = this.add
-        .text(x, ladderY, `${r.etiqueta}  ·  ${r.nombre}`, {
+    this.agregarVista(
+      this.add
+        .text(ANCHO / 2, 76, cap.subtitulo || "Sector Cyber-Arena de Neo-Kyoto", {
           fontFamily: "sans-serif",
           fontSize: "15px",
           fontStyle: "bold",
-          color: derrotado ? "#64748b" : actual ? r.colorHex : "#475569",
+          color: "#ffd600",
+          letterSpacing: 1.5,
         })
-        .setOrigin(0.5);
+        .setOrigin(0.5)
+    );
 
-      // Tachar rivales derrotados
-      if (derrotado) {
-        const tachado = this.add.graphics();
-        tachado.lineStyle(2.5, 0x64748b, 0.9);
-        tachado.lineBetween(x - 74, ladderY, x + 74, ladderY);
+    this.dibujarEscaleraAgrupada(132);
+
+    // Panel de mecánica que enseña el capítulo
+    const esCap2 = cap.capitulo === 2;
+    const panelY = esCap2 ? 242 : 272;
+    const panelH = esCap2 ? 104 : 146;
+
+    this.agregarVista(
+      this.add
+        .rectangle(ANCHO / 2, panelY, 820, panelH, 0x0e0a1a, 0.94)
+        .setStrokeStyle(2, 0x00f0ff, 0.85)
+    );
+
+    this.agregarVista(
+      this.add
+        .text(ANCHO / 2, panelY - panelH / 2 + 24, "OBJETIVO DE ENTRENAMIENTO DEL CAPÍTULO", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#00f0ff",
+          letterSpacing: 1.5,
+        })
+        .setOrigin(0.5)
+    );
+
+    this.agregarVista(
+      this.add
+        .text(ANCHO / 2, panelY + 8, cap.mecanicaEnsena, {
+          fontFamily: "sans-serif",
+          fontSize: "18px",
+          fontStyle: "bold",
+          color: "#f8fafc",
+          align: "center",
+          wordWrap: { width: 760 },
+          lineSpacing: 6,
+        })
+        .setOrigin(0.5)
+    );
+
+    // En Cap. 2: tarjeta destacada de NUEVA HABILIDAD: DASH (ya activa en Modo Arcade)
+    if (esCap2) {
+      const dashY = 366;
+      this.agregarVista(
         this.add
-          .text(x + 84, ladderY, "✓", {
-            fontFamily: "sans-serif",
-            fontSize: "16px",
-            fontStyle: "bold",
-            color: "#00e676",
+          .rectangle(ANCHO / 2, dashY, 820, 114, 0x160d29, 0.96)
+          .setStrokeStyle(2.5, 0xffd600, 0.95)
+      );
+
+      this.agregarVista(
+        this.add
+          .text(ANCHO / 2 - 380, dashY - 34, "⚡ NUEVA HABILIDAD: DASH", {
+            fontFamily: "Impact, 'Arial Black', sans-serif",
+            fontSize: "24px",
+            color: "#ffd600",
           })
-          .setOrigin(0.5);
-      } else if (actual) {
-        this.tweens.add({
-          targets: textoEtiqueta,
-          alpha: 0.65,
-          duration: 600,
-          yoyo: true,
-          repeat: -1,
-        });
-      }
-    });
+          .setOrigin(0, 0.5)
+      );
 
-    // Tarjeta central del rival actual
-    const cardY = 286;
-    this.add
-      .rectangle(ANCHO / 2, cardY, 760, 236, 0x0e0a1a, 0.94)
-      .setStrokeStyle(2.5, rival.colorPrimario, 0.9);
+      // Etiqueta de habilidad activa en Modo Arcade
+      this.agregarVista(
+        this.add
+          .rectangle(ANCHO / 2 + 305, dashY - 34, 158, 26, 0x00e676, 0.2)
+          .setStrokeStyle(1.5, 0x00e676, 0.95)
+      );
+      this.agregarVista(
+        this.add
+          .text(ANCHO / 2 + 305, dashY - 34, "ACTIVO EN ARCADE", {
+            fontFamily: "sans-serif",
+            fontSize: "12px",
+            fontStyle: "bold",
+            color: "#4ade80",
+            letterSpacing: 1,
+          })
+          .setOrigin(0.5)
+      );
 
-    // Silueta procedural del rival a la izquierda de la tarjeta
-    const silueta = this.crearSiluetaRival(ANCHO / 2 - 245, cardY + 84, rival);
+      this.agregarVista(
+        this.add
+          .text(
+            ANCHO / 2 - 380,
+            dashY + 12,
+            "Controles: doble toque rápido [A]/[D] (←/→) o [SHIFT] + dirección en el suelo.\nCruza al rival a corta distancia (≤140 px), con 60 ms de i-frames y 200 ms de recovery.",
+            {
+              fontFamily: "sans-serif",
+              fontSize: "14px",
+              color: "#e2e8f0",
+              wordWrap: { width: 760 },
+              lineSpacing: 5,
+            }
+          )
+          .setOrigin(0, 0.5)
+      );
+    }
+
+    // Botones inferiores
+    const btnY = 478;
+    const btnContinuar = this.agregarVista(
+      this.add
+        .rectangle(ANCHO / 2 - 145, btnY, 290, 48, 0x00f0ff, 0.94)
+        .setStrokeStyle(2.5, 0xffffff, 0.9)
+        .setInteractive({ useHandCursor: true })
+    );
+    this.agregarVista(
+      this.add
+        .text(ANCHO / 2 - 145, btnY, "IR AL VALLE DE COMBATE [ENTER]", {
+          fontFamily: "sans-serif",
+          fontSize: "14px",
+          fontStyle: "bold",
+          color: "#090514",
+        })
+        .setOrigin(0.5)
+    );
+
+    const btnMenu = this.agregarVista(
+      this.add
+        .rectangle(ANCHO / 2 + 165, btnY, 230, 48, 0x1e1b2e, 0.95)
+        .setStrokeStyle(2, 0xff2a54, 0.9)
+        .setInteractive({ useHandCursor: true })
+    );
+    this.agregarVista(
+      this.add
+        .text(ANCHO / 2 + 165, btnY, "MENÚ PRINCIPAL [ESC]", {
+          fontFamily: "sans-serif",
+          fontSize: "14px",
+          fontStyle: "bold",
+          color: "#ffffff",
+        })
+        .setOrigin(0.5)
+    );
+
+    const irAlValle = () => {
+      SONIDO.uiConfirmar();
+      this.mostrarVista("valle");
+    };
+    btnContinuar.on("pointerdown", irAlValle);
+    btnMenu.on("pointerdown", () => this.volverAlMenu());
+
+    this.input.keyboard.on("keydown-ENTER", irAlValle);
+    this.input.keyboard.on("keydown-SPACE", irAlValle);
+    this.input.keyboard.on("keydown-ESC", () => this.volverAlMenu());
+  }
+
+  // ==========================================================================
+  // VISTA 2: VALLE ENTRE COMBATES ("valle")
+  // ==========================================================================
+  construirVistaValle() {
+    const { ANCHO } = CONFIG_JUEGO;
+    const info = obtenerEncuentroArcade(this.capituloActual, this.indiceEncuentro);
+    const cap = info.capitulo;
+    const rival = info.rival;
+
+    // Encabezado + saldo de créditos
+    const tituloSup = rival.esJefe
+      ? "⚡ COMBATE FINAL — PROTOCOLO OMEGA ⚡"
+      : `⚡ CAPÍTULO ${cap.capitulo}: ${cap.nombre} — SIGUIENTE RIVAL ⚡`;
+
+    this.agregarVista(
+      this.add
+        .text(ANCHO / 2 - 75, 36, tituloSup, {
+          fontFamily: "Impact, 'Arial Black', sans-serif",
+          fontSize: "28px",
+          color: "#ffffff",
+          stroke: rival.colorHex,
+          strokeThickness: 5,
+        })
+        .setOrigin(0.5)
+    );
+
+    // Pill de créditos acumulados (arriba a la derecha)
+    this.agregarVista(
+      this.add
+        .rectangle(ANCHO - 108, 36, 174, 34, 0x160d29, 0.95)
+        .setStrokeStyle(2, 0xffd600, 0.95)
+    );
+    this.textoCreditosValle = this.agregarVista(
+      this.add
+        .text(ANCHO - 108, 36, `CRÉDITOS: ${PROGRESO.datos.creditos} CR`, {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#ffd600",
+        })
+        .setOrigin(0.5)
+    );
+
+    // Escalera agrupada de 3 capítulos
+    this.dibujarEscaleraAgrupada(106);
+
+    // Tarjeta del SIGUIENTE rival (izquierda/centro)
+    const cardX = 342;
+    const cardY = 294;
+    const cardW = 620;
+    const cardH = 248;
+
+    this.agregarVista(
+      this.add
+        .rectangle(cardX, cardY, cardW, cardH, 0x0e0a1a, 0.95)
+        .setStrokeStyle(2.5, rival.colorPrimario, 0.92)
+    );
+
+    // Silueta procedural del rival
+    const silueta = this.agregarVista(this.crearSiluetaRival(cardX - 210, cardY + 86, rival));
     this.tweens.add({
       targets: silueta,
-      y: cardY + 78,
+      y: cardY + 80,
       duration: 900,
       yoyo: true,
       repeat: -1,
       ease: "Sine.easeInOut",
     });
 
-    // Datos del rival a la derecha
-    const infoX = ANCHO / 2 - 125;
-    this.add
-      .text(infoX, cardY - 82, `${rival.nombre}   [${rival.etiqueta}]`, {
-        fontFamily: "Impact, 'Arial Black', sans-serif",
-        fontSize: "42px",
-        color: "#ffffff",
-        stroke: rival.colorHex,
-        strokeThickness: 6,
-      })
-      .setOrigin(0, 0.5);
+    const infoX = cardX - 115;
+    const etiquetaRitmo =
+      rival.rolRitmo === "VALLE" && cap.capitulo === 2 ? " · VALLE DE PRÁCTICA" : "";
+    this.agregarVista(
+      this.add
+        .text(infoX, cardY - 94, `${rival.nombre}  [${rival.etiqueta}]`, {
+          fontFamily: "Impact, 'Arial Black', sans-serif",
+          fontSize: "34px",
+          color: "#ffffff",
+          stroke: rival.colorHex,
+          strokeThickness: 5,
+        })
+        .setOrigin(0, 0.5)
+    );
 
-    const confDif = CONFIG_JUEGO.DIFICULTADES[rival.dificultad];
-    this.add
-      .text(
-        infoX,
-        cardY - 36,
-        `ARQUETIPO: ${rival.arquetipo}   |   IA BASE: ${confDif.nombre}`,
-        {
+    const confDif = CONFIG_JUEGO.DIFICULTADES[rival.dificultad] || CONFIG_JUEGO.DIFICULTADES.normal;
+    this.agregarVista(
+      this.add
+        .text(
+          infoX,
+          cardY - 56,
+          `ARQUETIPO: ${rival.arquetipo}  |  HP: ${rival.hp}  |  IA: ${confDif.nombre}${etiquetaRitmo}`,
+          {
+            fontFamily: "sans-serif",
+            fontSize: "12px",
+            fontStyle: "bold",
+            color: "#ffd600",
+          }
+        )
+        .setOrigin(0, 0.5)
+    );
+
+    // Frase de entrada del rival
+    this.agregarVista(
+      this.add
+        .text(infoX, cardY - 34, rival.fraseEntrada, {
           fontFamily: "sans-serif",
           fontSize: "14px",
+          fontStyle: "italic",
+          color: "#cbd5e1",
+          wordWrap: { width: 405 },
+          lineSpacing: 4,
+        })
+        .setOrigin(0, 0)
+    );
+
+    // Caja de "QUÉ EXIGE" en una línea (pista justa desde balance.json)
+    this.agregarVista(
+      this.add
+        .rectangle(infoX + 202, cardY + 64, 404, 64, 0x161029, 0.96)
+        .setStrokeStyle(1.5, 0x00f0ff, 0.85)
+    );
+    this.agregarVista(
+      this.add
+        .text(infoX + 12, cardY + 42, "QUÉ EXIGE:", {
+          fontFamily: "sans-serif",
+          fontSize: "11px",
           fontStyle: "bold",
-          color: "#ffd600",
+          color: "#00f0ff",
           letterSpacing: 1,
-        }
-      )
-      .setOrigin(0, 0.5);
+        })
+        .setOrigin(0, 0.5)
+    );
+    this.agregarVista(
+      this.add
+        .text(infoX + 12, cardY + 62, rival.queExige || "Lee sus ataques y castiga su recovery.", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#f8fafc",
+          wordWrap: { width: 382 },
+          lineSpacing: 3,
+        })
+        .setOrigin(0, 0.5)
+    );
 
-    this.add
-      .text(infoX, cardY + 2, rival.fraseEntrada, {
-        fontFamily: "sans-serif",
-        fontSize: "17px",
-        fontStyle: "italic",
-        color: "#f1f5f9",
-        wordWrap: { width: 470 },
-        lineSpacing: 6,
-      })
-      .setOrigin(0, 0);
+    // Panel derecho: Tienda interactiva [1–4] del Cyber-Dojo (bloqueada en CORRIDA PURA)
+    this.construirTiendaValle(796, cardY, 264, cardH);
 
-    // Botones inferiores
-    const btnY = 468;
-    const btnPelear = this.add
-      .rectangle(ANCHO / 2 - 140, btnY, 270, 50, rival.colorPrimario, 0.92)
-      .setStrokeStyle(2.5, 0xffffff, 0.9)
-      .setInteractive({ useHandCursor: true });
+    // Botones inferiores (+ botón opcional SOMBRA-KAI en Cap. 1 cuando ya tienes DASH permanente)
+    const mostrarSombra = puedeDesafiarSombraKai(
+      this.capituloActual,
+      Boolean(PROGRESO.datos.habilidades && PROGRESO.datos.habilidades.dash)
+    );
+    const btnY = 478;
+    const btnPelear = this.agregarVista(
+      this.add
+        .rectangle(mostrarSombra ? 148 : ANCHO / 2 - 210, btnY, mostrarSombra ? 236 : 270, 48, rival.colorPrimario, 0.94)
+        .setStrokeStyle(2.5, 0xffffff, 0.9)
+        .setInteractive({ useHandCursor: true })
+    );
+    this.agregarVista(
+      this.add
+        .text(mostrarSombra ? 148 : ANCHO / 2 - 210, btnY, "¡COMENZAR DUELO! [ENTER]", {
+          fontFamily: "sans-serif",
+          fontSize: mostrarSombra ? "13px" : "15px",
+          fontStyle: "bold",
+          color: "#090514",
+        })
+        .setOrigin(0.5)
+    );
 
-    this.add
-      .text(ANCHO / 2 - 140, btnY, "¡COMENZAR DUELO! [ENTER]", {
-        fontFamily: "sans-serif",
-        fontSize: "16px",
-        fontStyle: "bold",
-        color: "#090514",
-      })
-      .setOrigin(0.5);
+    if (mostrarSombra) {
+      const yaEncontradoSombra = PROGRESO.tieneSecreto("sec_sombra_kai");
+      const palInv = invertirColorHex(PROGRESO.obtenerPaletaKAIActual().primario);
+      const colInvNum = hexANumero(palInv, 0xff2a85);
+      const btnSombra = this.agregarVista(
+        this.add
+          .rectangle(402, btnY, 246, 48, 0x1a0c2e, 0.96)
+          .setStrokeStyle(2.5, colInvNum, 0.98)
+          .setInteractive({ useHandCursor: true })
+      );
+      this.agregarVista(
+        this.add
+          .text(
+            402,
+            btnY,
+            yaEncontradoSombra ? "⚡ REVANCHA: SOMBRA-KAI [X]" : "⚡ DUELO SECRETO: ??? [X]",
+            {
+              fontFamily: "sans-serif",
+              fontSize: "12px",
+              fontStyle: "bold",
+              color: palInv,
+            }
+          )
+          .setOrigin(0.5)
+      );
+      btnSombra.on("pointerdown", () => this.lanzarDueloSombraKai());
+      this.input.keyboard.on("keydown-X", () => this.lanzarDueloSombraKai());
+    }
 
-    const btnMenu = this.add
-      .rectangle(ANCHO / 2 + 155, btnY, 240, 50, 0x1e1b2e, 0.95)
-      .setStrokeStyle(2.5, 0xff2a54, 0.9)
-      .setInteractive({ useHandCursor: true });
+    const btnCap = this.agregarVista(
+      this.add
+        .rectangle(mostrarSombra ? 634 : ANCHO / 2 + 52, btnY, mostrarSombra ? 190 : 210, 48, 0x161029, 0.95)
+        .setStrokeStyle(2, 0x00f0ff, 0.85)
+        .setInteractive({ useHandCursor: true })
+    );
+    this.agregarVista(
+      this.add
+        .text(mostrarSombra ? 634 : ANCHO / 2 + 52, btnY, "VER CAPÍTULO [C]", {
+          fontFamily: "sans-serif",
+          fontSize: mostrarSombra ? "13px" : "14px",
+          fontStyle: "bold",
+          color: "#00f0ff",
+        })
+        .setOrigin(0.5)
+    );
 
-    this.add
-      .text(ANCHO / 2 + 155, btnY, "MENÚ PRINCIPAL [ESC]", {
-        fontFamily: "sans-serif",
-        fontSize: "16px",
-        fontStyle: "bold",
-        color: "#ffffff",
-      })
-      .setOrigin(0.5);
+    const btnMenu = this.agregarVista(
+      this.add
+        .rectangle(mostrarSombra ? 828 : ANCHO / 2 + 275, btnY, mostrarSombra ? 168 : 195, 48, 0x1e1b2e, 0.95)
+        .setStrokeStyle(2, 0xff2a54, 0.9)
+        .setInteractive({ useHandCursor: true })
+    );
+    this.agregarVista(
+      this.add
+        .text(mostrarSombra ? 828 : ANCHO / 2 + 275, btnY, "MENÚ [ESC]", {
+          fontFamily: "sans-serif",
+          fontSize: mostrarSombra ? "13px" : "14px",
+          fontStyle: "bold",
+          color: "#ffffff",
+        })
+        .setOrigin(0.5)
+    );
+
+    const verCapitulo = () => {
+      SONIDO.uiMover();
+      this.mostrarVista("capitulo");
+    };
 
     btnPelear.on("pointerdown", () => this.lanzarDuelo());
+    btnCap.on("pointerdown", verCapitulo);
     btnMenu.on("pointerdown", () => this.volverAlMenu());
 
     this.input.keyboard.on("keydown-ENTER", () => this.lanzarDuelo());
     this.input.keyboard.on("keydown-SPACE", () => this.lanzarDuelo());
+    this.input.keyboard.on("keydown-C", verCapitulo);
     this.input.keyboard.on("keydown-ESC", () => this.volverAlMenu());
-    this.input.keyboard.on("keydown-M", () => SONIDO.alternarSilencio());
+    this.input.keyboard.on("keydown-ONE", () => this.intentarCompraTienda(0));
+    this.input.keyboard.on("keydown-TWO", () => this.intentarCompraTienda(1));
+    this.input.keyboard.on("keydown-THREE", () => this.intentarCompraTienda(2));
+    this.input.keyboard.on("keydown-FOUR", () => this.intentarCompraTienda(3));
+  }
+
+  construirTiendaValle(shopX, cardY, shopW, shopH) {
+    const usaMejoras = !PROGRESO.datos.corrida || PROGRESO.datos.corrida.usaMejoras !== false;
+    const confMej =
+      (CONFIG_JUEGO.economia && CONFIG_JUEGO.economia.mejoras) ||
+      BALANCE_POR_DEFECTO.economia.mejoras;
+    const confRec =
+      (CONFIG_JUEGO.economia &&
+        CONFIG_JUEGO.economia.consumibles &&
+        CONFIG_JUEGO.economia.consumibles.recargaTactica) ||
+      BALANCE_POR_DEFECTO.economia.consumibles.recargaTactica;
+
+    this.agregarVista(
+      this.add
+        .rectangle(shopX, cardY, shopW, shopH, 0x110c1f, 0.94)
+        .setStrokeStyle(1.8, usaMejoras ? 0xffd600 : 0x00e676, usaMejoras ? 0.8 : 0.7)
+    );
+
+    this.agregarVista(
+      this.add
+        .text(
+          shopX,
+          cardY - 107,
+          usaMejoras ? "TIENDA CYBER-DOJO [1–4]" : "TIENDA · CORRIDA PURA",
+          {
+            fontFamily: "Impact, 'Arial Black', sans-serif",
+            fontSize: "17px",
+            color: usaMejoras ? "#ffd600" : "#4ade80",
+          }
+        )
+        .setOrigin(0.5)
+    );
+
+    // Emisor ligero para celebración al comprar (registrado en objetosVista -> destruido al salir)
+    this.emisorCompraTienda = this.agregarVista(
+      this.add
+        .particles(0, 0, "tex_particula", {
+          speed: { min: 45, max: 145 },
+          angle: { min: 0, max: 360 },
+          scale: { start: 0.75, end: 0 },
+          alpha: { start: 1, end: 0 },
+          tint: [0xffd600, 0x00e676, 0x00f0ff],
+          lifespan: 420,
+          blendMode: "ADD",
+          emitting: false,
+        })
+        .setDepth(15)
+    );
+
+    const definiciones = [
+      {
+        tecla: "1",
+        tipo: "mejora",
+        rama: "vida",
+        nombre: "Blindaje Cian",
+        efecto: `+${confMej.vidaPorNivel || 10} HP máx.`,
+      },
+      {
+        tecla: "2",
+        tipo: "mejora",
+        rama: "dano",
+        nombre: "Servos de Pulso",
+        efecto: `+${Math.round((confMej.danoPctPorNivel || 0.08) * 100)}% daño`,
+      },
+      {
+        tecla: "3",
+        tipo: "mejora",
+        rama: "energia",
+        nombre: "Núcleo Fotónico",
+        efecto: `+${Math.round((confMej.energiaPctPorNivel || 0.1) * 100)}% energía`,
+      },
+      {
+        tecla: "4",
+        tipo: "consumible",
+        rama: "recarga",
+        nombre: "Recarga Táctica",
+        efecto: `${Math.round((confRec.energiaInicialPct || 0.5) * 100)}% energ. inicio`,
+      },
+    ];
+
+    this.tarjetasTienda = [];
+    const baseY = cardY - 64;
+    const pasoY = 47;
+
+    definiciones.forEach((def, idx) => {
+      const y = baseY + idx * pasoY;
+      const cont = this.agregarVista(this.add.container(shopX, y));
+      const caja = this.add
+        .rectangle(0, 0, shopW - 18, 41, usaMejoras ? 0x18112b : 0x0e141a, usaMejoras ? 0.96 : 0.7)
+        .setStrokeStyle(1.5, usaMejoras ? 0x334155 : 0x1e293b, 0.95)
+        .setInteractive({ useHandCursor: true });
+
+      const txtTitulo = this.add
+        .text(-shopW / 2 + 16, -9, `[${def.tecla}] ${def.nombre}`, {
+          fontFamily: "sans-serif",
+          fontSize: "12px",
+          fontStyle: "bold",
+          color: usaMejoras ? "#f8fafc" : "#64748b",
+        })
+        .setOrigin(0, 0.5);
+
+      const txtSub = this.add
+        .text(-shopW / 2 + 16, 9, "", {
+          fontFamily: "sans-serif",
+          fontSize: "10px",
+          color: usaMejoras ? "#94a3b8" : "#475569",
+        })
+        .setOrigin(0, 0.5);
+
+      const txtPrecio = this.add
+        .text(shopW / 2 - 16, 0, "", {
+          fontFamily: "monospace",
+          fontSize: "12px",
+          fontStyle: "bold",
+          color: "#ffd600",
+        })
+        .setOrigin(1, 0.5);
+
+      cont.add([caja, txtTitulo, txtSub, txtPrecio]);
+      caja.on("pointerdown", () => this.intentarCompraTienda(idx));
+
+      this.tarjetasTienda.push({
+        def,
+        cont,
+        caja,
+        txtTitulo,
+        txtSub,
+        txtPrecio,
+        baseX: shopX,
+        baseY: y,
+      });
+    });
+
+    // Pie del panel: bloqueo explícito en CORRIDA PURA o bono del último duelo
+    if (!usaMejoras) {
+      this.agregarVista(
+        this.add
+          .rectangle(shopX, cardY + 109, shopW - 22, 20, 0x0a1f16, 0.95)
+          .setStrokeStyle(1, 0x00e676, 0.9)
+      );
+      this.agregarVista(
+        this.add
+          .text(shopX, cardY + 109, "CORRIDA PURA · TIENDA BLOQUEADA", {
+            fontFamily: "monospace",
+            fontSize: "10px",
+            fontStyle: "bold",
+            color: "#4ade80",
+          })
+          .setOrigin(0.5)
+      );
+    } else if (this.creditosEncuentro && this.creditosEncuentro.ganados > 0) {
+      const textoBonus = this.creditosEncuentro.creditosPerfect
+        ? `ÚLTIMO DUELO: +${this.creditosEncuentro.ganados} CR (¡PERFECT!)`
+        : `ÚLTIMO DUELO: +${this.creditosEncuentro.ganados} CR`;
+      this.agregarVista(
+        this.add
+          .text(shopX, cardY + 109, textoBonus, {
+            fontFamily: "sans-serif",
+            fontSize: "11px",
+            fontStyle: "bold",
+            color: "#00e676",
+          })
+          .setOrigin(0.5)
+      );
+    }
+
+    this.refrescarTarjetasTienda();
+  }
+
+  refrescarTarjetasTienda() {
+    if (!Array.isArray(this.tarjetasTienda)) return;
+    const usaMejoras = !PROGRESO.datos.corrida || PROGRESO.datos.corrida.usaMejoras !== false;
+    const confMej =
+      (CONFIG_JUEGO.economia && CONFIG_JUEGO.economia.mejoras) ||
+      BALANCE_POR_DEFECTO.economia.mejoras;
+    const confRec =
+      (CONFIG_JUEGO.economia &&
+        CONFIG_JUEGO.economia.consumibles &&
+        CONFIG_JUEGO.economia.consumibles.recargaTactica) ||
+      BALANCE_POR_DEFECTO.economia.consumibles.recargaTactica;
+    const nivelMax = confMej.nivelMax || 3;
+    const cr = PROGRESO.datos.creditos || 0;
+
+    if (this.textoCreditosValle) {
+      this.textoCreditosValle.setText(`CRÉDITOS: ${cr} CR`);
+    }
+
+    this.tarjetasTienda.forEach((item) => {
+      const { def, caja, txtSub, txtPrecio } = item;
+      if (def.tipo === "mejora") {
+        const nv = (PROGRESO.datos.mejoras && PROGRESO.datos.mejoras[def.rama]) || 0;
+        const coste = PROGRESO.obtenerCosteMejora(nv);
+        txtSub.setText(nv >= nivelMax ? `Nv. ${nv}/${nivelMax} · MÁXIMO` : `Nv. ${nv}/${nivelMax} · ${def.efecto}`);
+        if (!usaMejoras) {
+          txtPrecio.setText("PURA").setColor("#4ade80");
+          caja.setStrokeStyle(1.2, 0x1e293b, 0.8);
+        } else if (coste === null) {
+          txtPrecio.setText("MÁX ✓").setColor("#00e676");
+          caja.setStrokeStyle(1.5, 0x00e676, 0.75);
+        } else {
+          const alcanza = cr >= coste;
+          txtPrecio.setText(`${coste} CR`).setColor(alcanza ? "#ffd600" : "#94a3b8");
+          caja.setStrokeStyle(1.5, alcanza ? 0x00f0ff : 0x334155, alcanza ? 0.9 : 0.7);
+        }
+      } else {
+        const activa = Boolean(PROGRESO.datos.corrida && PROGRESO.datos.corrida.recargaTactica);
+        const coste = confRec.coste || 60;
+        txtSub.setText(activa ? "Lista para el próximo duelo" : `${def.efecto} (1 uso)`);
+        if (!usaMejoras) {
+          txtPrecio.setText("PURA").setColor("#4ade80");
+          caja.setStrokeStyle(1.2, 0x1e293b, 0.8);
+        } else if (activa) {
+          txtPrecio.setText("ACTIVA ✓").setColor("#00e676");
+          caja.setStrokeStyle(1.5, 0x00e676, 0.85);
+        } else {
+          const alcanza = cr >= coste;
+          txtPrecio.setText(`${coste} CR`).setColor(alcanza ? "#ffd600" : "#94a3b8");
+          caja.setStrokeStyle(1.5, alcanza ? 0x00f0ff : 0x334155, alcanza ? 0.9 : 0.7);
+        }
+      }
+    });
+  }
+
+  intentarCompraTienda(idx) {
+    if (this.enTransicion || this.vistaActual !== "valle" || !this.tarjetasTienda) return;
+    const item = this.tarjetasTienda[idx];
+    if (!item) return;
+
+    const res =
+      item.def.tipo === "mejora"
+        ? PROGRESO.comprarMejora(item.def.rama)
+        : PROGRESO.comprarRecargaTactica();
+
+    if (res.ok) {
+      SONIDO.comprarMejora();
+      this.refrescarTarjetasTienda();
+      item.caja.setStrokeStyle(2.5, 0x00e676, 1);
+      if (this.emisorCompraTienda) {
+        this.emisorCompraTienda.explode(16, item.baseX, item.baseY);
+      }
+      this.tweens.killTweensOf(item.cont);
+      item.cont.setPosition(item.baseX, item.baseY).setScale(1);
+      this.tweens.add({
+        targets: item.cont,
+        scaleX: 1.07,
+        scaleY: 1.07,
+        duration: 130,
+        yoyo: true,
+        ease: "Back.easeOut",
+      });
+    } else {
+      SONIDO.uiError();
+      item.txtPrecio.setColor("#ff2a54");
+      item.caja.setStrokeStyle(2, 0xff2a54, 1);
+      this.tweens.killTweensOf(item.cont);
+      item.cont.setPosition(item.baseX, item.baseY);
+      this.tweens.add({
+        targets: item.cont,
+        x: item.baseX + 6,
+        duration: 45,
+        yoyo: true,
+        repeat: 3,
+        onComplete: () => {
+          item.cont.x = item.baseX;
+        },
+      });
+      this.time.delayedCall(350, () => {
+        if (this.vistaActual === "valle") {
+          this.refrescarTarjetasTienda();
+        }
+      });
+    }
+  }
+
+  // ==========================================================================
+  // VISTA 3: CELEBRACIÓN DE CAPÍTULO ("celebracion")
+  // Mínimo 1500 ms antes de aceptar ENTER; partículas destruidas al salir.
+  // ==========================================================================
+  construirVistaCelebracion() {
+    const { ANCHO, ALTO } = CONFIG_JUEGO;
+    const cap =
+      this.capituloCompletado || this.obtenerCapituloPorNumero(Math.max(1, this.capituloActual));
+    const res = this.resultadoCapitulo || {
+      bono: cap.bonoCreditos || 0,
+      habilidadNueva: cap.desbloqueaHabilidad || null,
+      haySiguienteCapitulo: cap.capitulo < CONFIG_JUEGO.CAPITULOS.length,
+    };
+
+    this.puedeContinuarCelebracion = false;
+    SONIDO.fanfarriaVictoria();
+
+    // Partículas neón registradas en objetosVista para destruirse al salir
+    const chispas = this.agregarVista(
+      this.add
+        .particles(0, 0, "tex_particula", {
+          x: { min: 100, max: ANCHO - 100 },
+          y: { min: 80, max: ALTO - 120 },
+          speed: { min: 90, max: 260 },
+          angle: { min: 0, max: 360 },
+          scale: { start: 1.0, end: 0 },
+          alpha: { start: 1, end: 0 },
+          tint: [0x00f0ff, 0xffd600, 0x00e676, 0xff2a54],
+          lifespan: 950,
+          blendMode: "ADD",
+          emitting: false,
+        })
+        .setDepth(5)
+    );
+    chispas.explode(56, ANCHO / 2, 160);
+
+    const titulo = this.agregarVista(
+      this.add
+        .text(ANCHO / 2, 92, `¡CAPÍTULO ${cap.capitulo} COMPLETADO!`, {
+          fontFamily: "Impact, 'Arial Black', sans-serif",
+          fontSize: "52px",
+          color: "#ffffff",
+          stroke: "#ffd600",
+          strokeThickness: 8,
+        })
+        .setOrigin(0.5)
+        .setScale(0.4)
+    );
+
+    this.tweens.add({
+      targets: titulo,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 380,
+      ease: "Back.easeOut",
+    });
+
+    this.agregarVista(
+      this.add
+        .text(ANCHO / 2, 146, `${cap.nombre} — ${cap.subtitulo || "Sector despejado"}`, {
+          fontFamily: "sans-serif",
+          fontSize: "17px",
+          fontStyle: "bold",
+          color: "#00f0ff",
+          letterSpacing: 1.5,
+        })
+        .setOrigin(0.5)
+    );
+
+    // Panel de recompensas
+    const panelY = res.habilidadNueva ? 240 : 276;
+    this.agregarVista(
+      this.add
+        .rectangle(ANCHO / 2, panelY, 640, 120, 0x0e0a1a, 0.94)
+        .setStrokeStyle(2.5, 0x00e676, 0.9)
+    );
+
+    const crDuelo = (this.creditosEncuentro && this.creditosEncuentro.ganados) || 0;
+    const textoDesglose =
+      crDuelo > 0
+        ? `Victoria del duelo: +${crDuelo} CR   |   Bono de Capítulo: +${res.bono} CR`
+        : `Bono de Capítulo completado: +${res.bono} CR`;
+
+    this.agregarVista(
+      this.add
+        .text(ANCHO / 2, panelY - 24, textoDesglose, {
+          fontFamily: "sans-serif",
+          fontSize: "16px",
+          fontStyle: "bold",
+          color: "#4ade80",
+        })
+        .setOrigin(0.5)
+    );
+
+    this.agregarVista(
+      this.add
+        .text(ANCHO / 2, panelY + 20, `SALDO TOTAL: ${PROGRESO.datos.creditos} CR`, {
+          fontFamily: "Impact, 'Arial Black', sans-serif",
+          fontSize: "30px",
+          color: "#ffd600",
+        })
+        .setOrigin(0.5)
+    );
+
+    // Tarjeta de desbloqueo de habilidad (Cap. 1 -> DASH)
+    if (res.habilidadNueva) {
+      const habY = 368;
+      this.agregarVista(
+        this.add
+          .rectangle(ANCHO / 2, habY, 640, 92, 0x1a1030, 0.96)
+          .setStrokeStyle(2.5, 0xffd600, 0.95)
+      );
+      this.agregarVista(
+        this.add
+          .text(ANCHO / 2, habY - 18, `⚡ NUEVA HABILIDAD: ${String(res.habilidadNueva).toUpperCase()}`, {
+            fontFamily: "Impact, 'Arial Black', sans-serif",
+            fontSize: "26px",
+            color: "#ffd600",
+          })
+          .setOrigin(0.5)
+      );
+      this.agregarVista(
+        this.add
+          .text(
+            ANCHO / 2,
+            habY + 18,
+            "¡Activa en Modo Arcade! Doble toque [A]/[D] (←/→) o [SHIFT] + dirección",
+            {
+              fontFamily: "sans-serif",
+              fontSize: "13px",
+              fontStyle: "bold",
+              color: "#e2e8f0",
+            }
+          )
+          .setOrigin(0.5)
+      );
+    }
+
+    // Botón bloqueado por mínimo 1500 ms para evitar saltos accidentales
+    const btnY = 472;
+    const btnContinuar = this.agregarVista(
+      this.add
+        .rectangle(ANCHO / 2, btnY, 360, 50, 0x334155, 0.7)
+        .setStrokeStyle(2, 0x64748b, 0.8)
+    );
+    const textoBtn = this.agregarVista(
+      this.add
+        .text(ANCHO / 2, btnY, "REGISTRANDO PROGRESO...", {
+          fontFamily: "sans-serif",
+          fontSize: "15px",
+          fontStyle: "bold",
+          color: "#94a3b8",
+        })
+        .setOrigin(0.5)
+    );
+
+    const avanzar = () => {
+      if (!this.puedeContinuarCelebracion || this.enTransicion) return;
+      SONIDO.uiConfirmar();
+      if (res.haySiguienteCapitulo) {
+        this.capituloActual = PROGRESO.datos.capituloActual;
+        this.indiceEncuentro = PROGRESO.datos.indiceEncuentro;
+        this.capituloCompletado = null;
+        this.resultadoCapitulo = null;
+        this.mostrarVista("capitulo");
+      } else {
+        this.enTransicion = true;
+        transicionarAEscena(
+          this,
+          "ResultScene",
+          {
+            modo: "arcade",
+            victoria: true,
+            victoriaArcade: true,
+            capituloActual: cap.capitulo,
+            indiceEncuentro: (cap.encuentros || []).length - 1,
+            roundsJugador: 2,
+            roundsCPU: 0,
+            estadisticas: Object.assign({}, PROGRESO.datos.estadisticasArcade),
+            historialArcade: PROGRESO.datos.historialArcade.slice(),
+            dificultad: "dificil",
+          },
+          380
+        );
+      }
+    };
+
+    // Desbloqueo tras 1500 ms mínimos
+    this.time.delayedCall(1500, () => {
+      this.puedeContinuarCelebracion = true;
+      btnContinuar
+        .setFillStyle(0x00f0ff, 0.94)
+        .setStrokeStyle(2.5, 0xffffff, 0.95)
+        .setInteractive({ useHandCursor: true });
+      textoBtn
+        .setText(
+          res.haySiguienteCapitulo
+            ? `CONTINUAR AL CAPÍTULO ${PROGRESO.datos.capituloActual} [ENTER]`
+            : "VER RESULTADOS FINALES [ENTER]"
+        )
+        .setColor("#090514");
+      btnContinuar.on("pointerdown", avanzar);
+    });
+
+    this.input.keyboard.on("keydown-ENTER", avanzar);
+    this.input.keyboard.on("keydown-SPACE", avanzar);
   }
 
   crearSiluetaRival(x, y, rival) {
     const c1 = rival.colorPrimario;
     const c2 = rival.colorSecundario;
     const cont = this.add.container(x, y);
-    cont.scaleX = 1.3 * (rival.escalaX || 1);
-    cont.scaleY = 1.3 * (rival.escalaY || 1);
+    cont.scaleX = 1.25 * (rival.escalaX || 1);
+    cont.scaleY = 1.25 * (rival.escalaY || 1);
 
     const g = this.add.graphics();
     g.fillStyle(c1, 0.16);
@@ -3664,9 +7111,27 @@ class NextRivalScene extends Phaser.Scene {
       "FightScene",
       {
         modo: "arcade",
-        indiceRival: this.indiceRival,
-        estadisticasArcade: this.estadisticasArcade,
-        historialArcade: this.historialArcade,
+        capituloActual: this.capituloActual,
+        indiceEncuentro: this.indiceEncuentro,
+      },
+      320
+    );
+  }
+
+  lanzarDueloSombraKai() {
+    if (this.enTransicion) return;
+    this.enTransicion = true;
+    SONIDO.uiConfirmar();
+    SONIDO.detenerMusica(260);
+
+    transicionarAEscena(
+      this,
+      "FightScene",
+      {
+        modo: "arcade",
+        esDueloSecreto: true,
+        capituloActual: this.capituloActual,
+        indiceEncuentro: this.indiceEncuentro,
       },
       320
     );
@@ -3680,6 +7145,101 @@ class NextRivalScene extends Phaser.Scene {
   }
 }
 
+/**
+ * Evalúa si el jugador pidió un Dash horizontal:
+ * - Doble toque de la MISMA dirección (A/← o D/→) dentro de ventanaMs (220 ms).
+ *   Alternar A y D con normalidad NUNCA dispara un dash accidental.
+ * - Alternativa: Shift + dirección activa.
+ */
+function evaluarEntradaDashJugador(memoriaToque, ev, ventanaMs) {
+  const { izqAbajo, derAbajo, shiftAbajo, toqueIzq, toqueDer, toqueShift, ahoraMs } = ev;
+
+  if (izqAbajo !== derAbajo && ((shiftAbajo && (toqueIzq || toqueDer)) || toqueShift)) {
+    memoriaToque.dir = 0;
+    memoriaToque.tiempoMs = -99999;
+    return izqAbajo ? -1 : 1;
+  }
+
+  if (toqueIzq && !toqueDer) {
+    if (memoriaToque.dir === -1 && ahoraMs - memoriaToque.tiempoMs <= ventanaMs) {
+      memoriaToque.dir = 0;
+      memoriaToque.tiempoMs = -99999;
+      return -1;
+    }
+    memoriaToque.dir = -1;
+    memoriaToque.tiempoMs = ahoraMs;
+    return 0;
+  }
+
+  if (toqueDer && !toqueIzq) {
+    if (memoriaToque.dir === 1 && ahoraMs - memoriaToque.tiempoMs <= ventanaMs) {
+      memoriaToque.dir = 0;
+      memoriaToque.tiempoMs = -99999;
+      return 1;
+    }
+    memoriaToque.dir = 1;
+    memoriaToque.tiempoMs = ahoraMs;
+    return 0;
+  }
+
+  return 0;
+}
+
+/**
+ * Decide si aparece el letrero anómalo de observación en un round del Modo Arcade:
+ * - Solo en Arcade y si aún no fue encontrado.
+ * - Probabilidad configurable (35 % por round) y GARANTIZADO como muy tarde en el
+ *   último round del último combate del Cap. 2 si todavía no salió en esta corrida.
+ */
+function debeAparecerLetreroObservacion(params) {
+  const {
+    modo,
+    capituloActual,
+    esUltimoDelCapitulo,
+    roundActual,
+    roundsParaGanar,
+    letreroMostradoCap2,
+    yaEncontrado,
+    probabilidad,
+    azar,
+  } = params;
+
+  if (modo !== "arcade" || yaEncontrado) return false;
+  if (
+    capituloActual === 2 &&
+    !letreroMostradoCap2 &&
+    esUltimoDelCapitulo &&
+    roundActual >= roundsParaGanar
+  ) {
+    return true;
+  }
+  return azar < (typeof probabilidad === "number" ? probabilidad : 0.35);
+}
+
+function puedeDesafiarSombraKai(capituloActual, tieneDash) {
+  return capituloActual === 1 && Boolean(tieneDash);
+}
+
+function construirRivalSombraKai(paletaKAI) {
+  const base = clonarProfundo(CONFIG_JUEGO.rivalSecreto || BALANCE_POR_DEFECTO.rivalSecreto);
+  const pal = paletaKAI || { primario: "#00f0ff", secundario: "#0066ff" };
+  const hexPrimInv = invertirColorHex(pal.primario);
+  const hexSecInv = invertirColorHex(pal.secundario);
+  const prop = base.proporciones || {};
+  return {
+    ...base,
+    esSecreto: true,
+    dificultad: base.perfilIA || "normal",
+    colores: { primario: hexPrimInv, secundario: hexSecInv },
+    colorHex: hexPrimInv,
+    colorPrimario: hexANumero(hexPrimInv, 0xff0f00),
+    colorSecundario: hexANumero(hexSecInv, 0xff9900),
+    escalaX: prop.escalaX || 1,
+    escalaY: prop.escalaY || 1,
+    rasgos: base.rasgos || { factorVelocidad: 1, factorRecovery: 1, factorVida: 1 },
+  };
+}
+
 // ============================================================================
 // 6. ESCENA 2: LA PELEA (FightScene)
 // ============================================================================
@@ -3690,13 +7250,28 @@ class FightScene extends Phaser.Scene {
 
   init(data) {
     this.modo = (data && data.modo) || "libre";
-    this.indiceRival = (data && data.indiceRival) || 0;
-    this.rivalConfig =
-      this.modo === "arcade"
-        ? CONFIG_JUEGO.RIVALES[this.indiceRival] || CONFIG_JUEGO.RIVALES[0]
+    this.esDueloSecreto = Boolean(data && data.esDueloSecreto);
+    this.capituloActual =
+      data && typeof data.capituloActual === "number"
+        ? data.capituloActual
+        : PROGRESO.datos.capituloActual || 1;
+    this.indiceEncuentro =
+      data && typeof data.indiceEncuentro === "number"
+        ? data.indiceEncuentro
+        : PROGRESO.datos.indiceEncuentro || 0;
+    this.encuentroInfo =
+      this.modo === "arcade" && !this.esDueloSecreto
+        ? obtenerEncuentroArcade(this.capituloActual, this.indiceEncuentro)
         : null;
-    this.estadisticasArcade = (data && data.estadisticasArcade) || null;
-    this.historialArcade = (data && data.historialArcade) || [];
+    this.rivalConfig = this.esDueloSecreto
+      ? construirRivalSombraKai(PROGRESO.obtenerPaletaKAIActual())
+      : this.encuentroInfo
+      ? this.encuentroInfo.rival
+      : null;
+    this.estadisticasArcade =
+      (data && data.estadisticasArcade) || Object.assign({}, PROGRESO.datos.estadisticasArcade);
+    this.historialArcade =
+      (data && data.historialArcade) || PROGRESO.datos.historialArcade.slice();
 
     const claveDif = this.rivalConfig
       ? this.rivalConfig.dificultad
@@ -3722,12 +7297,15 @@ class FightScene extends Phaser.Scene {
       comboMaxJugador: 0,
     };
 
-    // Control de estado del round
+    // Control de estado del round (tiempoRoundSeg por encuentro o TIEMPO_ROUND global en Libre)
+    this.tiempoRoundActual =
+      (this.rivalConfig && this.rivalConfig.tiempoRoundSeg) || CONFIG_JUEGO.TIEMPO_ROUND;
     this.estadoRound = "intro"; // 'intro' | 'fighting' | 'round_over'
-    this.tiempoRestante = CONFIG_JUEGO.TIEMPO_ROUND;
+    this.tiempoRestante = this.tiempoRoundActual;
     this.acumuladorSegundo = 0;
     this.hitStopMs = 0;
     this.camaraLentaMs = 0;
+    this.transicionFase2Ms = 0;
     this.pausado = false;
     this.debugHitboxes = Boolean(CONFIG_JUEGO.DEBUG_HITBOXES);
 
@@ -3745,6 +7323,12 @@ class FightScene extends Phaser.Scene {
     this.iaAccionIdle = "esperar";
     this.iaTimerDecision = 0;
     this.iaCadenaPendiente = null;
+    this.iaEspecialDoblePendiente = false;
+    this.iaTimerEspecialDobleMs = 0;
+    this.memoriaDobleToqueDash = { dir: 0, tiempoMs: -99999 };
+    this.fantasmasDash = [];
+    this.letreroAnomalo = null;
+    this.secretosPendientesFinRound = [];
   }
 
   create() {
@@ -3768,6 +7352,9 @@ class FightScene extends Phaser.Scene {
         this.physics.world.timeScale = 1;
         this.physics.world.resume();
       }
+      this.limpiarDronSoporte();
+      this.limpiarFantasmasDash();
+      this.limpiarLetreroAnomalo();
       SONIDO.restaurarEfectosMusica();
     });
 
@@ -3797,16 +7384,23 @@ class FightScene extends Phaser.Scene {
     );
     this.physics.add.existing(this.sueloFisico, true);
 
-    // 3. Crear ambos luchadores (reutilizando la clase Fighter)
+    // 3. Crear ambos luchadores (reutilizando la clase Fighter; mejoras solo en Arcade con usaMejoras)
+    const modsJugador = PROGRESO.obtenerModificadoresJugador(this.modo);
+    const paletaKAI = PROGRESO.obtenerPaletaKAIActual();
+    this.energiaInicialJugador = modsJugador.energiaInicial || 0;
     this.jugador = new Fighter(this, {
       x: 250,
       y: CONFIG_JUEGO.SUELO_Y,
       nombre: "KAI (TÚ)",
       esCPU: false,
-      colorPrimario: 0x00f0ff,
-      colorSecundario: 0x0066ff,
+      colorPrimario: paletaKAI.primarioNum,
+      colorSecundario: paletaKAI.secundarioNum,
+      vidaMax: modsJugador.vidaMax,
+      factorDanoJugador: modsJugador.factorDano,
+      factorEnergiaJugador: modsJugador.factorEnergia,
       direccionInicial: 1,
     });
+    this.vidaFantasmaJugador = this.jugador.vidaMax;
 
     const rival = this.rivalConfig;
     const vidaMaxCPU =
@@ -3882,11 +7476,24 @@ class FightScene extends Phaser.Scene {
       })
       .setDepth(26);
 
-    // Lista de proyectiles especiales activos
+    // Lista de proyectiles especiales activos y dron de soporte (SERA-7)
     this.proyectiles = [];
+    this.dronSoporte = null;
 
-    // 5. Capa gráfica y etiqueta FSM para el modo de depuración (Tecla H)
+    // 5. Capa gráfica y etiquetas de estado para el modo de depuración (Tecla H)
     this.graficosDebug = this.add.graphics().setDepth(55);
+    this.textoDebugJugador = this.add
+      .text(0, 0, "", {
+        fontFamily: "monospace",
+        fontSize: "12px",
+        fontStyle: "bold",
+        color: "#00f0ff",
+        backgroundColor: "#090514",
+        padding: { x: 6, y: 3 },
+      })
+      .setOrigin(0.5, 1)
+      .setDepth(56)
+      .setVisible(false);
     this.textoDebugFSM = this.add
       .text(0, 0, "", {
         fontFamily: "monospace",
@@ -4035,6 +7642,18 @@ class FightScene extends Phaser.Scene {
       .setOrigin(0, 0.5)
       .setDepth(33);
 
+    this.textoVidaP1 = this.add
+      .text(p1X + this.anchoBarraVida + 4, 16, `${this.jugador.vida}/${this.jugador.vidaMax} HP`, {
+        fontFamily: "monospace",
+        fontSize: "13px",
+        fontStyle: "bold",
+        color: "#e2e8f0",
+        stroke: "#000000",
+        strokeThickness: 3,
+      })
+      .setOrigin(1, 0.5)
+      .setDepth(33);
+
     // --- Marco y Barras de la CPU (Derecha) ---
     const p2RightX = ANCHO - 36;
 
@@ -4065,6 +7684,18 @@ class FightScene extends Phaser.Scene {
         strokeThickness: 4,
       })
       .setOrigin(1, 0.5)
+      .setDepth(33);
+
+    this.textoVidaP2 = this.add
+      .text(p2RightX - this.anchoBarraVida - 4, 16, `${this.cpu.vida}/${this.cpu.vidaMax} HP`, {
+        fontFamily: "monospace",
+        fontSize: "13px",
+        fontStyle: "bold",
+        color: "#e2e8f0",
+        stroke: "#000000",
+        strokeThickness: 3,
+      })
+      .setOrigin(0, 0.5)
       .setDepth(33);
 
     // --- Temporizador Central ---
@@ -4274,6 +7905,7 @@ class FightScene extends Phaser.Scene {
       H: Phaser.Input.Keyboard.KeyCodes.H,
       Q: Phaser.Input.Keyboard.KeyCodes.Q,
       ENTER: Phaser.Input.Keyboard.KeyCodes.ENTER,
+      SHIFT: Phaser.Input.Keyboard.KeyCodes.SHIFT,
     });
 
     this.input.keyboard.on("keydown-P", () => this.alternarPausa());
@@ -4288,6 +7920,20 @@ class FightScene extends Phaser.Scene {
       this.debugHitboxes = !this.debugHitboxes;
       this.textoEstadoAudio.setText(this.obtenerTextoAudio());
       this.dibujarDebugHitboxes();
+    });
+
+    this.input.keyboard.on("keydown-ZERO", () => {
+      if (
+        esModoDebug() &&
+        this.estadoRound === "fighting" &&
+        !this.pausado &&
+        this.cpu &&
+        !this.cpu.derrotado
+      ) {
+        this.cpu.vida = 0;
+        this.cpu.derrotado = true;
+        this.finalizarRound("KO");
+      }
     });
 
     this.input.keyboard.on("keydown-Q", () => {
@@ -4313,9 +7959,9 @@ class FightScene extends Phaser.Scene {
           this.modo === "arcade"
             ? {
                 modo: "arcade",
-                indiceRival: this.indiceRival,
-                estadisticasArcade: this.estadisticasArcade,
-                historialArcade: this.historialArcade,
+                esDueloSecreto: this.esDueloSecreto,
+                capituloActual: this.capituloActual,
+                indiceEncuentro: this.indiceEncuentro,
               }
             : { dificultad: this.confDificultad.id }
         );
@@ -4350,11 +7996,55 @@ class FightScene extends Phaser.Scene {
   }
 
   consumirJustDownJugador() {
+    Phaser.Input.Keyboard.JustDown(this.cursors.left);
+    Phaser.Input.Keyboard.JustDown(this.cursors.right);
     Phaser.Input.Keyboard.JustDown(this.cursors.up);
+    Phaser.Input.Keyboard.JustDown(this.teclas.A);
+    Phaser.Input.Keyboard.JustDown(this.teclas.D);
     Phaser.Input.Keyboard.JustDown(this.teclas.W);
     Phaser.Input.Keyboard.JustDown(this.teclas.J);
     Phaser.Input.Keyboard.JustDown(this.teclas.K);
     Phaser.Input.Keyboard.JustDown(this.teclas.L);
+    if (this.teclas.SHIFT) {
+      Phaser.Input.Keyboard.JustDown(this.teclas.SHIFT);
+    }
+    if (this.memoriaDobleToqueDash) {
+      this.memoriaDobleToqueDash.dir = 0;
+      this.memoriaDobleToqueDash.tiempoMs = -99999;
+    }
+  }
+
+  emitirFantasmaDash(x, y, direccion, colorNum) {
+    const fantasma = this.add.graphics().setPosition(x, y).setDepth(9);
+    fantasma.scaleX = direccion;
+    fantasma.fillStyle(colorNum || 0x00f0ff, 0.34);
+    fantasma.fillRoundedRect(-15, -108, 30, 104, 8);
+    fantasma.lineStyle(2, 0xffffff, 0.65);
+    fantasma.strokeRoundedRect(-15, -108, 30, 104, 8);
+    this.fantasmasDash.push(fantasma);
+
+    this.tweens.add({
+      targets: fantasma,
+      alpha: 0,
+      scaleY: 0.94,
+      duration: 170,
+      ease: "Quad.easeOut",
+      onComplete: () => {
+        const idx = this.fantasmasDash.indexOf(fantasma);
+        if (idx !== -1) this.fantasmasDash.splice(idx, 1);
+        fantasma.destroy();
+      },
+    });
+  }
+
+  limpiarFantasmasDash() {
+    if (!Array.isArray(this.fantasmasDash)) return;
+    for (let i = this.fantasmasDash.length - 1; i >= 0; i--) {
+      if (this.fantasmasDash[i] && this.fantasmasDash[i].destroy) {
+        this.fantasmasDash[i].destroy();
+      }
+    }
+    this.fantasmasDash = [];
   }
 
   // ==========================================================================
@@ -4362,25 +8052,65 @@ class FightScene extends Phaser.Scene {
   // ==========================================================================
   iniciarRound() {
     this.estadoRound = "intro";
-    this.tiempoRestante = CONFIG_JUEGO.TIEMPO_ROUND;
+    this.tiempoRestante = this.tiempoRoundActual;
     this.acumuladorSegundo = 0;
     this.hitStopMs = 0;
     this.camaraLentaMs = 0;
+    this.transicionFase2Ms = 0;
     this.physics.world.timeScale = 1;
     this.physics.world.resume();
 
-    // Limpiar proyectiles y combos previos
+    // Restaurar BGM de combate base al empezar un round nuevo (p. ej. tras Fase 2 de VEX)
+    SONIDO.restaurarEfectosMusica();
+    SONIDO.iniciarMusica("combate", 250);
+
+    // Limpiar proyectiles, dron de soporte, estelas de dash, letrero anómalo y combos previos
     this.limpiarProyectiles();
+    this.limpiarDronSoporte();
+    this.limpiarFantasmasDash();
+    this.limpiarLetreroAnomalo();
+    this.secretosPendientesFinRound = [];
     this.reiniciarCombo(this.comboJugador, this.textoComboP1);
     this.reiniciarCombo(this.comboCPU, this.textoComboP2);
 
-    // Reiniciar luchadores y FSM de la CPU a sus posiciones iniciales
+    // Secreto de Observación: letrero anómalo en Arcade (35 %/round, garantizado en Cap. 2)
+    const probLetrero =
+      (CONFIG_JUEGO.configSecretos && CONFIG_JUEGO.configSecretos.probLetreroObservacion) || 0.35;
+    const debeSalirLetrero = debeAparecerLetreroObservacion({
+      modo: this.modo,
+      capituloActual: this.capituloActual,
+      esUltimoDelCapitulo: Boolean(this.encuentroInfo && this.encuentroInfo.esUltimoDelCapitulo),
+      roundActual: this.roundActual,
+      roundsParaGanar: this.roundsParaGanar,
+      letreroMostradoCap2: Boolean(
+        PROGRESO.datos.corrida && PROGRESO.datos.corrida.letreroMostradoCap2
+      ),
+      yaEncontrado: PROGRESO.tieneSecreto("sec_letrero_glitch"),
+      probabilidad: probLetrero,
+      azar: Math.random(),
+    });
+    if (debeSalirLetrero) {
+      this.crearLetreroAnomalo();
+      if (this.capituloActual === 2 && PROGRESO.datos.corrida) {
+        PROGRESO.datos.corrida.letreroMostradoCap2 = true;
+      }
+    }
+
+    // Reiniciar luchadores y FSM de la CPU a sus posiciones iniciales (VEX vuelve a Fase 1)
     this.jugador.reiniciarParaRound(250, 1);
+    if (this.roundActual === 1 && this.energiaInicialJugador > 0) {
+      this.jugador.energia = this.energiaInicialJugador;
+    }
     this.cpu.reiniciarParaRound(710, -1);
+    if (this.cpu.rasgos && this.cpu.rasgos.dronSoporte) {
+      this.crearDronSoporte(this.cpu.rasgos.dronSoporte);
+    }
     this.iaEstado = "IDLE";
     this.iaAccionIdle = "esperar";
     this.iaTimerDecision = 0;
     this.iaCadenaPendiente = null;
+    this.iaEspecialDoblePendiente = false;
+    this.iaTimerEspecialDobleMs = 0;
 
     this.vidaFantasmaJugador = this.jugador.vidaMax;
     this.vidaFantasmaCPU = this.cpu.vidaMax;
@@ -4441,8 +8171,9 @@ class FightScene extends Phaser.Scene {
     this.hitStopMs = 0;
     this.physics.world.resume();
 
-    // Destruir proyectiles restantes para que no golpeen ni queden desincronizados
+    // Destruir proyectiles y dron restantes para que no queden activos tras el round
     this.limpiarProyectiles();
+    this.limpiarDronSoporte();
 
     // Cámara lenta breve y dramática
     this.camaraLentaMs = 700;
@@ -4498,6 +8229,23 @@ class FightScene extends Phaser.Scene {
 
     this.actualizarIconosRounds();
 
+    // Mostrar overlay completo de los secretos descubiertos durante este round (sin tapar el combate)
+    if (Array.isArray(this.secretosPendientesFinRound) && this.secretosPendientesFinRound.length > 0) {
+      const pendientes = this.secretosPendientesFinRound.slice();
+      this.secretosPendientesFinRound = [];
+      pendientes.forEach((infoSec, idx) => {
+        this.time.delayedCall(220 + idx * 350, () => {
+          mostrarOverlaySecreto(
+            this,
+            infoSec.secreto,
+            infoSec.totalEncontrados,
+            infoSec.totalSecretos,
+            { compacto: false }
+          );
+        });
+      });
+    }
+
     const esperaFinRound = huboDesempate ? 2450 : 2100;
     this.time.delayedCall(esperaFinRound, () => {
       this.physics.world.timeScale = 1;
@@ -4534,83 +8282,107 @@ class FightScene extends Phaser.Scene {
   }
 
   finalizarPartida(ganoJugador) {
-    if (this.modo === "arcade" && this.rivalConfig) {
-      const acum = Object.assign(
-        {
-          golpesJugador: 0,
-          golpesCPU: 0,
-          golpesBloqueadosJugador: 0,
-          especialesJugador: 0,
-          danoJugador: 0,
-          danoCPU: 0,
-          comboMaxJugador: 0,
-        },
-        this.estadisticasArcade || {}
-      );
-
+    // Duelo secreto opcional SOMBRA-KAI: NO da créditos de victoria normales, NO entra al
+    // historial de 7 encuentros, NO altera rango/tiempo del Arcade y se puede reintentar en Cap. 1.
+    if (this.modo === "arcade" && this.esDueloSecreto && this.rivalConfig) {
+      SONIDO.detenerMusica(360);
       if (ganoJugador) {
-        acum.golpesJugador += this.estadisticas.golpesJugador;
-        acum.golpesCPU += this.estadisticas.golpesCPU;
-        acum.golpesBloqueadosJugador += this.estadisticas.golpesBloqueadosJugador;
-        acum.especialesJugador += this.estadisticas.especialesJugador;
-        acum.danoJugador += this.estadisticas.danoJugador;
-        acum.danoCPU += this.estadisticas.danoCPU;
-        acum.comboMaxJugador = Math.max(acum.comboMaxJugador, this.estadisticas.comboMaxJugador);
-
-        const nuevoHistorial = this.historialArcade.concat([
+        const resSec = PROGRESO.registrarSecreto("sec_sombra_kai");
+        transicionarAEscena(
+          this,
+          "NextRivalScene",
           {
-            nombre: this.rivalConfig.nombre,
-            etiqueta: this.rivalConfig.etiqueta,
-            tiempoSeg: Math.max(1, Math.round(this.tiempoCombateMs / 1000)),
-            danoRecibido: this.estadisticas.danoCPU,
-            danoInfligido: this.estadisticas.danoJugador,
+            vista: "valle",
+            capituloActual: this.capituloActual,
+            indiceEncuentro: this.indiceEncuentro,
+            secretoRecienGanado: resSec.nuevo ? resSec : null,
+          },
+          380
+        );
+      } else {
+        transicionarAEscena(
+          this,
+          "ResultScene",
+          {
+            modo: "arcade",
+            esDueloSecreto: true,
+            victoria: false,
+            victoriaArcade: false,
+            capituloActual: this.capituloActual,
+            indiceEncuentro: this.indiceEncuentro,
+            rivalDerrotador: this.rivalConfig,
             roundsJugador: this.roundsJugador,
             roundsCPU: this.roundsCPU,
+            estadisticas: this.estadisticas,
             dificultad: this.confDificultad.id,
-            estadisticas: Object.assign({}, this.estadisticas),
           },
-        ]);
+          420
+        );
+      }
+      return;
+    }
 
-        const haySiguiente = this.indiceRival + 1 < CONFIG_JUEGO.RIVALES.length;
+    if (this.modo === "arcade" && this.rivalConfig && this.encuentroInfo) {
+      if (ganoJugador) {
+        const fuePerfect =
+          this.jugador.vida >= this.jugador.vidaMax && this.roundsCPU === 0;
+        const registroHistorial = {
+          nombre: this.rivalConfig.nombre,
+          etiqueta: this.rivalConfig.etiqueta,
+          capitulo: this.capituloActual,
+          tiempoSeg: Math.max(1, Math.round(this.tiempoCombateMs / 1000)),
+          danoRecibido: this.estadisticas.danoCPU,
+          danoInfligido: this.estadisticas.danoJugador,
+          roundsJugador: this.roundsJugador,
+          roundsCPU: this.roundsCPU,
+          dificultad: this.confDificultad.id,
+          estadisticas: Object.assign({}, this.estadisticas),
+        };
+
+        // Guardar progreso solo al ganar el encuentro (nunca al perder ni a mitad del combate)
+        const resEnc = PROGRESO.registrarVictoriaEncuentro(
+          this.capituloActual,
+          this.indiceEncuentro,
+          registroHistorial,
+          this.estadisticas,
+          fuePerfect
+        );
+
         SONIDO.detenerMusica(360);
 
-        if (haySiguiente) {
-          this.mostrarCelebracionRival(() => {
-            transicionarAEscena(
-              this,
-              "NextRivalScene",
-              {
-                indiceRival: this.indiceRival + 1,
-                estadisticasArcade: acum,
-                historialArcade: nuevoHistorial,
-              },
-              420
-            );
-          });
+        if (this.encuentroInfo.esUltimoDelCapitulo) {
+          const capCerrado = this.encuentroInfo.capitulo;
+          const resCap = PROGRESO.registrarCapituloCompletado(capCerrado);
+          transicionarAEscena(
+            this,
+            "NextRivalScene",
+            {
+              vista: "celebracion",
+              capituloActual: capCerrado.capitulo,
+              indiceEncuentro: this.indiceEncuentro,
+              capituloCompletado: capCerrado,
+              resultadoCapitulo: resCap,
+              creditosEncuentro: resEnc,
+            },
+            380
+          );
         } else {
-          this.mostrarCelebracionRival(() => {
-            transicionarAEscena(
-              this,
-              "ResultScene",
-              {
-                modo: "arcade",
-                victoria: true,
-                victoriaArcade: true,
-                indiceRival: this.indiceRival,
-                roundsJugador: this.roundsJugador,
-                roundsCPU: this.roundsCPU,
-                estadisticas: acum,
-                historialArcade: nuevoHistorial,
-                dificultad: this.confDificultad.id,
-              },
-              420
-            );
-          });
+          transicionarAEscena(
+            this,
+            "NextRivalScene",
+            {
+              vista: "valle",
+              capituloActual: PROGRESO.datos.capituloActual,
+              indiceEncuentro: PROGRESO.datos.indiceEncuentro,
+              creditosEncuentro: resEnc,
+            },
+            380
+          );
         }
         return;
       }
 
-      // Derrota en Arcade: permite reintentar el mismo rival
+      // Derrota en Arcade: permite reintentar el mismo encuentro sin ganar créditos extra
       SONIDO.detenerMusica(360);
       transicionarAEscena(
         this,
@@ -4619,10 +8391,11 @@ class FightScene extends Phaser.Scene {
           modo: "arcade",
           victoria: false,
           victoriaArcade: false,
-          indiceRival: this.indiceRival,
+          capituloActual: this.capituloActual,
+          indiceEncuentro: this.indiceEncuentro,
           rivalDerrotador: this.rivalConfig,
-          estadisticasArcade: this.estadisticasArcade,
-          historialArcade: this.historialArcade,
+          estadisticasArcade: Object.assign({}, PROGRESO.datos.estadisticasArcade),
+          historialArcade: PROGRESO.datos.historialArcade.slice(),
           roundsJugador: this.roundsJugador,
           roundsCPU: this.roundsCPU,
           estadisticas: this.estadisticas,
@@ -4764,8 +8537,8 @@ class FightScene extends Phaser.Scene {
   // ENTRADAS DEL JUGADOR Y MÁQUINA DE ESTADOS DE LA CPU
   // ==========================================================================
   obtenerEntradaJugador() {
-    if (this.estadoRound !== "fighting") {
-      // Consumir pulsaciones durante la intro o fin de round para que no queden guardadas
+    if (this.estadoRound !== "fighting" || this.transicionFase2Ms > 0) {
+      // Consumir pulsaciones durante la intro, fin de round o transición PROTOCOLO OMEGA
       this.consumirJustDownJugador();
       return {
         izq: false,
@@ -4775,12 +8548,49 @@ class FightScene extends Phaser.Scene {
         puno: false,
         patada: false,
         especial: false,
+        dashJugador: 0,
       };
     }
 
+    const izqAbajo = this.cursors.left.isDown || this.teclas.A.isDown;
+    const derAbajo = this.cursors.right.isDown || this.teclas.D.isDown;
+    const toqueIzq =
+      Phaser.Input.Keyboard.JustDown(this.cursors.left) ||
+      Phaser.Input.Keyboard.JustDown(this.teclas.A);
+    const toqueDer =
+      Phaser.Input.Keyboard.JustDown(this.cursors.right) ||
+      Phaser.Input.Keyboard.JustDown(this.teclas.D);
+    const shiftAbajo = Boolean(this.teclas.SHIFT && this.teclas.SHIFT.isDown);
+    const toqueShift = Boolean(this.teclas.SHIFT && Phaser.Input.Keyboard.JustDown(this.teclas.SHIFT));
+
+    let dashJugador = 0;
+    const dashHabilitado =
+      this.modo === "arcade" &&
+      Boolean(PROGRESO.datos.habilidades && PROGRESO.datos.habilidades.dash);
+    if (dashHabilitado) {
+      const ventanaMs =
+        (CONFIG_JUEGO.habilidades &&
+          CONFIG_JUEGO.habilidades.dash &&
+          CONFIG_JUEGO.habilidades.dash.ventanaDobleToqueMs) ||
+        220;
+      dashJugador = evaluarEntradaDashJugador(
+        this.memoriaDobleToqueDash,
+        {
+          izqAbajo,
+          derAbajo,
+          shiftAbajo,
+          toqueIzq,
+          toqueDer,
+          toqueShift,
+          ahoraMs: this.time.now,
+        },
+        ventanaMs
+      );
+    }
+
     return {
-      izq: this.cursors.left.isDown || this.teclas.A.isDown,
-      der: this.cursors.right.isDown || this.teclas.D.isDown,
+      izq: izqAbajo,
+      der: derAbajo,
       saltar:
         Phaser.Input.Keyboard.JustDown(this.cursors.up) ||
         Phaser.Input.Keyboard.JustDown(this.teclas.W),
@@ -4788,6 +8598,7 @@ class FightScene extends Phaser.Scene {
       puno: Phaser.Input.Keyboard.JustDown(this.teclas.J),
       patada: Phaser.Input.Keyboard.JustDown(this.teclas.K),
       especial: Phaser.Input.Keyboard.JustDown(this.teclas.L),
+      dashJugador,
     };
   }
 
@@ -4811,16 +8622,24 @@ class FightScene extends Phaser.Scene {
     const rasgos = this.cpu.rasgos || {};
     const iaGlobal = CONFIG_JUEGO.IA_GLOBAL;
 
-    this.iaTimerDecision = dif.intervaloDecision * Phaser.Math.FloatBetween(0.75, 1.3);
+    const intervaloBase =
+      rasgos.intervaloDecision !== undefined ? rasgos.intervaloDecision : dif.intervaloDecision;
+    this.iaTimerDecision = intervaloBase * Phaser.Math.FloatBetween(0.75, 1.3);
 
     const esFase2Jefe = this.cpu.faseJefe >= 2;
     const distMinEspecial = esFase2Jefe
       ? iaGlobal.distMinEspecialFase2
+      : rasgos.esZoner
+      ? 110
       : iaGlobal.distMinEspecial;
     const probEspecialEf =
       esFase2Jefe && rasgos.probEspecialFase2 !== undefined
         ? rasgos.probEspecialFase2
+        : rasgos.probEspecial !== undefined
+        ? rasgos.probEspecial
         : dif.probEspecial;
+    const probAtaqueEf =
+      rasgos.probAtaque !== undefined ? rasgos.probAtaque : dif.probAtaque;
 
     // 1. Reaccionar a ataque cercano o proyectil
     if ((this.jugador.atacando && distancia < iaGlobal.rangoReaccionAtaque) || proyectilPeligroso) {
@@ -4835,15 +8654,51 @@ class FightScene extends Phaser.Scene {
       return;
     }
 
-    // 2. Lanzar ataque especial si tiene la barra llena y buena línea de tiro
+    // 2. Lanzar ataque especial si tiene energía suficiente, sin cooldown y con línea de tiro
     if (
-      this.cpu.energia >= CONFIG_JUEGO.ENERGIA_MAX &&
+      this.cpu.energia >= this.cpu.obtenerCostoEspecial() &&
+      this.cpu.cooldownEspecialMs <= 0 &&
       distancia > distMinEspecial &&
       Math.random() < probEspecialEf
     ) {
       this.iaEstado = "TELEGRAPH";
       this.iaAccionIdle = "esperar";
       entrada.especial = true;
+      // Especial doble de VEX en Fase 2 (mín. 600 ms entre disparos, el 2.º también telegrafía)
+      if (
+        esFase2Jefe &&
+        rasgos.probEspecialDobleFase2 &&
+        Math.random() < rasgos.probEspecialDobleFase2
+      ) {
+        this.iaEspecialDoblePendiente = true;
+        this.iaTimerEspecialDobleMs = Math.max(600, rasgos.intervaloEspecialDobleMs || 650);
+      }
+      return;
+    }
+
+    // 2A. Impulso/Dash de VEX en Fase 2 a media distancia (con telegraph >= 300 ms y recovery vulnerable)
+    if (
+      esFase2Jefe &&
+      rasgos.probDashFase2 &&
+      distancia > 135 &&
+      distancia < 380 &&
+      Math.random() < rasgos.probDashFase2
+    ) {
+      this.iaEstado = "TELEGRAPH";
+      this.iaAccionIdle = "esperar";
+      entrada.dash = true;
+      return;
+    }
+
+    // 2B. Comportamiento Zoner (VOLT-9): si el jugador se acerca demasiado, busca espacio
+    if (
+      rasgos.esZoner &&
+      distancia < (rasgos.mantenerDistanciaMin || 210) &&
+      distancia > iaGlobal.rangoCombateCorto * 0.7 &&
+      Math.random() < (rasgos.probHuirCerca || 0.72)
+    ) {
+      this.iaEstado = "IDLE";
+      this.iaAccionIdle = "retroceder";
       return;
     }
 
@@ -4855,7 +8710,7 @@ class FightScene extends Phaser.Scene {
     if (distancia <= iaGlobal.rangoCombateCorto) {
       const r = Math.random();
       const umbralBloqueo = Math.min(1, probBloqueoCortoEf);
-      const umbralAtaque = Math.min(1, umbralBloqueo + dif.probAtaque);
+      const umbralAtaque = Math.min(1, umbralBloqueo + probAtaqueEf);
       const umbralRetroceso = Math.min(1, umbralAtaque + probRetrocederCortoEf);
 
       if (r < umbralBloqueo) {
@@ -4957,14 +8812,26 @@ class FightScene extends Phaser.Scene {
       puno: false,
       patada: false,
       especial: false,
+      especialGratis: false,
+      dash: false,
     };
 
-    if (this.estadoRound !== "fighting" || this.cpu.derrotado || this.jugador.derrotado) {
+    if (
+      this.estadoRound !== "fighting" ||
+      this.cpu.derrotado ||
+      this.jugador.derrotado ||
+      this.transicionFase2Ms > 0
+    ) {
       return entrada;
+    }
+
+    if (this.iaTimerEspecialDobleMs > 0) {
+      this.iaTimerEspecialDobleMs = Math.max(0, this.iaTimerEspecialDobleMs - delta);
     }
 
     // Si la CPU está aturdida, cancelar cualquier estado ofensivo pendiente
     if (this.cpu.aturdidoMs > 0) {
+      this.iaEspecialDoblePendiente = false;
       this.sincronizarEstadoFSMCPU();
       return entrada;
     }
@@ -5082,6 +8949,19 @@ class FightScene extends Phaser.Scene {
           this.iaAccionIdle = "esperar";
         }
 
+        // Segundo disparo del Especial Doble de VEX Fase 2 (tras >= 600 ms, con su propio telegraph)
+        if (
+          this.iaEspecialDoblePendiente &&
+          this.iaTimerEspecialDobleMs <= 0 &&
+          !this.cpu.atacando
+        ) {
+          this.iaEspecialDoblePendiente = false;
+          this.iaEstado = "TELEGRAPH";
+          this.iaAccionIdle = "esperar";
+          entrada.especialGratis = true;
+          break;
+        }
+
         // Cadena puño -> patada del Jefe VEX en Fase 2
         if (
           this.iaCadenaPendiente === "kick" &&
@@ -5151,7 +9031,11 @@ class FightScene extends Phaser.Scene {
     this.physics.add.existing(hitbox);
     hitbox.body.allowGravity = false;
     hitbox.body.setSize(anchoP, altoP);
-    hitbox.body.setVelocityX(dir * CONFIG_JUEGO.ATAQUES.special.velocidadProyectil);
+    const factorVelP =
+      (atacante.rasgos && atacante.rasgos.factorVelocidadProyectil) || 1;
+    hitbox.body.setVelocityX(
+      dir * CONFIG_JUEGO.ATAQUES.special.velocidadProyectil * factorVelP
+    );
 
     const objProyectil = {
       atacante,
@@ -5159,6 +9043,7 @@ class FightScene extends Phaser.Scene {
       hitbox,
       color,
       activo: true,
+      disparadoEnFase2: Boolean(this.cpu && this.cpu.faseJefe >= 2),
       get x() {
         return hitbox.x;
       },
@@ -5180,8 +9065,379 @@ class FightScene extends Phaser.Scene {
     this.proyectiles.push(objProyectil);
   }
 
+  // ==========================================================================
+  // SECRETO DE OBSERVACIÓN: LETRERO HOLOGRÁFICO ANÓMALO (SIN COLISIÓN FÍSICA)
+  // ==========================================================================
+  crearLetreroAnomalo() {
+    this.limpiarLetreroAnomalo();
+    const x = 815;
+    const y = 318; // Alcanzable con patada aérea [K] y haz vertical cruzable con DASH
+
+    const cont = this.add.container(x, y).setDepth(7);
+    const haz = this.add.graphics();
+    haz.fillStyle(0x00f0ff, 0.08);
+    haz.fillRect(-26, 20, 52, CONFIG_JUEGO.SUELO_Y - y - 20);
+    haz.lineStyle(1.5, 0x00f0ff, 0.35);
+    haz.lineBetween(-26, 20, -26, CONFIG_JUEGO.SUELO_Y - y);
+    haz.lineBetween(26, 20, 26, CONFIG_JUEGO.SUELO_Y - y);
+
+    const marco = this.add
+      .rectangle(0, 0, 108, 40, 0x0e0a1e, 0.85)
+      .setStrokeStyle(2, 0x00f0ff, 0.92);
+    const texto = this.add
+      .text(0, 0, "AETHELGARD\n// ERR-96", {
+        fontFamily: "monospace",
+        fontSize: "10px",
+        fontStyle: "bold",
+        color: "#00f0ff",
+        align: "center",
+      })
+      .setOrigin(0.5);
+
+    cont.add([haz, marco, texto]);
+
+    this.letreroAnomalo = {
+      activo: true,
+      reparado: false,
+      x,
+      y,
+      cont,
+      haz,
+      marco,
+      texto,
+      timerGlitchMs: 0,
+      obtenerZona() {
+        return new Phaser.Geom.Rectangle(x - 54, y - 22, 108, 44);
+      },
+    };
+  }
+
+  limpiarLetreroAnomalo() {
+    if (!this.letreroAnomalo) return;
+    if (this.letreroAnomalo.cont && this.letreroAnomalo.cont.destroy) {
+      this.letreroAnomalo.cont.destroy();
+    }
+    this.letreroAnomalo = null;
+  }
+
+  actualizarLetreroAnomalo(delta) {
+    const l = this.letreroAnomalo;
+    if (!l || !l.activo || l.reparado) return;
+
+    l.timerGlitchMs += delta;
+    if (l.timerGlitchMs >= 160) {
+      l.timerGlitchMs = 0;
+      const parpadeo = Math.random() < 0.45;
+      l.marco.setStrokeStyle(2, parpadeo ? 0xff2a54 : 0x00f0ff, parpadeo ? 0.95 : 0.75);
+      l.texto.setColor(parpadeo ? "#ffd600" : "#00f0ff");
+      l.cont.setAlpha(parpadeo ? 0.55 : 0.96);
+      if (Math.random() < 0.25 && this.emisorImpactoP1) {
+        this.emisorImpactoP1.explode(3, l.x + Phaser.Math.Between(-30, 30), l.y);
+      }
+    }
+
+    if (this.estadoRound !== "fighting") return;
+
+    // 1. Patada aérea [K] sin consumir ataqueYaGolpeo ni dar energía/combo/hit-stop
+    const golpePatadaAerea =
+      this.jugador.atacando &&
+      this.jugador.tipoAtaque === "kick" &&
+      this.jugador.faseAtaque === "active" &&
+      !this.jugador.enElSuelo() &&
+      this.jugador.hitboxAtaqueActiva &&
+      Phaser.Geom.Intersects.RectangleToRectangle(
+        this.jugador.obtenerHitboxAtaque(),
+        l.obtenerZona()
+      );
+
+    // 2. Atravesar el haz del letrero con el DASH
+    const cruceConDash =
+      this.jugador.estadoDash === "active" && Math.abs(this.jugador.x - l.x) <= 46;
+
+    if (golpePatadaAerea || cruceConDash) {
+      this.revelarSecretoObservacion();
+    }
+  }
+
+  revelarSecretoObservacion() {
+    const l = this.letreroAnomalo;
+    if (!l || l.reparado) return;
+    l.reparado = true;
+    l.activo = false;
+
+    // Efecto de reparación con fade (sin hit-stop, sin energía, sin combo)
+    l.marco.setStrokeStyle(2.5, 0x00e676, 1);
+    l.texto.setText("AETHELGARD\n// REPARADO").setColor("#4ade80");
+    l.haz.clear();
+    if (this.emisorImpactoP1) {
+      this.emisorImpactoP1.explode(18, l.x, l.y);
+    }
+    this.tweens.add({
+      targets: l.cont,
+      alpha: 0,
+      duration: 900,
+      delay: 320,
+      ease: "Quad.easeOut",
+      onComplete: () => this.limpiarLetreroAnomalo(),
+    });
+
+    const res = PROGRESO.registrarSecreto("sec_letrero_glitch");
+    if (res.nuevo) {
+      // Aviso compacto arriba durante el combate + overlay completo al terminar el round
+      mostrarOverlaySecreto(this, res.secreto, res.totalEncontrados, res.totalSecretos, {
+        compacto: true,
+      });
+      this.secretosPendientesFinRound.push(res);
+    }
+  }
+
+  // ==========================================================================
+  // DRON PROCEDURAL DE SOPORTE (SERA-7 · AEGIS)
+  // ==========================================================================
+  crearDronSoporte(conf) {
+    this.limpiarDronSoporte();
+    const xIni = Phaser.Math.Clamp(
+      this.cpu.x + this.cpu.direccion * (conf.offsetX || 52),
+      CONFIG_JUEGO.LIMITE_IZQ,
+      CONFIG_JUEGO.LIMITE_DER
+    );
+    const yIni = this.cpu.y + (conf.offsetY || -112);
+
+    const contenedor = this.add.container(xIni, yIni).setDepth(22);
+    const cuerpo = this.add.graphics();
+    cuerpo.fillStyle(0x00e676, 0.2);
+    cuerpo.fillCircle(0, 0, 22);
+    cuerpo.fillStyle(0x0e1a18, 1);
+    cuerpo.lineStyle(2.5, 0x00e676, 1);
+    cuerpo.fillRoundedRect(-17, -12, 34, 24, 8);
+    cuerpo.strokeRoundedRect(-17, -12, 34, 24, 8);
+    // Núcleo y aletas orbitales
+    cuerpo.fillStyle(0xe6fff5, 1);
+    cuerpo.fillCircle(0, 0, 5.5);
+    cuerpo.lineStyle(2, 0xe6fff5, 0.85);
+    cuerpo.lineBetween(-22, 0, -17, 0);
+    cuerpo.lineBetween(17, 0, 22, 0);
+
+    const barraFondo = this.add.rectangle(0, -20, 36, 5, 0x090514, 0.9).setStrokeStyle(1, 0x00e676, 0.8);
+    const barraVida = this.add.rectangle(-17, -20, 34, 3, 0x00e676, 1).setOrigin(0, 0.5);
+    contenedor.add([cuerpo, barraFondo, barraVida]);
+
+    const enlace = this.add.graphics().setDepth(19);
+    const anilloReaparicion = this.add.graphics().setDepth(23).setVisible(false);
+
+    this.dronSoporte = {
+      conf,
+      activo: true,
+      estado: "activo", // 'activo' | 'esperando_respawn' | 'telegraph_respawn' | 'destruido'
+      x: xIni,
+      y: yIni,
+      hpMax: conf.hp || 24,
+      hp: conf.hp || 24,
+      curacionAcumuladaRound: 0,
+      timerCuracionMs: conf.intervaloCuracionMs || 2000,
+      pausaCuracionMs: 0,
+      reaparicionesRestantes:
+        conf.reaparicionesMaxRound !== undefined ? conf.reaparicionesMaxRound : 1,
+      timerReaparicionMs: 0,
+      timerTelegraphReapMs: 0,
+      contenedor,
+      barraVida,
+      enlace,
+      anilloReaparicion,
+      obtenerHurtbox() {
+        const w = conf.anchoHurtbox || 38;
+        const h = conf.altoHurtbox || 30;
+        return new Phaser.Geom.Rectangle(this.x - w / 2, this.y - h / 2, w, h);
+      },
+    };
+  }
+
+  limpiarDronSoporte() {
+    if (!this.dronSoporte) return;
+    if (this.dronSoporte.contenedor) this.dronSoporte.contenedor.destroy();
+    if (this.dronSoporte.enlace) this.dronSoporte.enlace.destroy();
+    if (this.dronSoporte.anilloReaparicion) this.dronSoporte.anilloReaparicion.destroy();
+    this.dronSoporte = null;
+  }
+
+  actualizarDronSoporte(delta) {
+    const d = this.dronSoporte;
+    if (!d || !this.cpu || this.cpu.derrotado) {
+      if (d && d.enlace) d.enlace.clear();
+      return;
+    }
+
+    const objetivoX = Phaser.Math.Clamp(
+      this.cpu.x + this.cpu.direccion * (d.conf.offsetX || 52),
+      CONFIG_JUEGO.LIMITE_IZQ + 10,
+      CONFIG_JUEGO.LIMITE_DER - 10
+    );
+    const flotacion = Math.sin(this.time.now * 0.0055) * 9;
+    const objetivoY = this.cpu.y + (d.conf.offsetY || -112) + flotacion;
+
+    if (d.estado === "activo") {
+      d.x = Phaser.Math.Linear(d.x, objetivoX, Math.min(1, delta * 0.009));
+      d.y = Phaser.Math.Linear(d.y, objetivoY, Math.min(1, delta * 0.009));
+      d.contenedor.setPosition(d.x, d.y).setVisible(true);
+      d.barraVida.setScale(Phaser.Math.Clamp(d.hp / d.hpMax, 0, 1), 1);
+
+      // Dibujar rayo de escudo/soporte hacia SERA-7
+      d.enlace.clear();
+      const pausaActiva = d.pausaCuracionMs > 0;
+      d.enlace.lineStyle(2, pausaActiva ? 0x64748b : 0x00e676, pausaActiva ? 0.3 : 0.55);
+      d.enlace.lineBetween(d.x, d.y + 8, this.cpu.x, this.cpu.y - 68);
+      d.enlace.lineStyle(2, 0x00e676, 0.35);
+      d.enlace.strokeEllipse(this.cpu.x, this.cpu.y - 58, 56, 114);
+
+      if (this.estadoRound !== "fighting") return;
+
+      if (d.pausaCuracionMs > 0) {
+        d.pausaCuracionMs = Math.max(0, d.pausaCuracionMs - delta);
+      } else if (
+        d.curacionAcumuladaRound < (d.conf.topeCuracionRound || 25) &&
+        this.cpu.vida < this.cpu.vidaMax
+      ) {
+        d.timerCuracionMs -= delta;
+        if (d.timerCuracionMs <= 0) {
+          d.timerCuracionMs = d.conf.intervaloCuracionMs || 2000;
+          const restanteTope = (d.conf.topeCuracionRound || 25) - d.curacionAcumuladaRound;
+          const cura = Math.min(d.conf.curacionPorPulso || 2, restanteTope, this.cpu.vidaMax - this.cpu.vida);
+          if (cura > 0) {
+            this.cpu.vida += cura;
+            d.curacionAcumuladaRound += cura;
+            this.mostrarTextoCuracion(this.cpu.x, this.cpu.y - 118, `+${cura} HP`);
+            SONIDO.reproducirTono(520, 780, 0.08, "sine", 0.07);
+          }
+        }
+      }
+      return;
+    }
+
+    d.enlace.clear();
+    d.contenedor.setVisible(false);
+
+    if (this.estadoRound !== "fighting") return;
+
+    if (d.estado === "esperando_respawn") {
+      d.timerReaparicionMs -= delta;
+      if (d.timerReaparicionMs <= 0) {
+        d.estado = "telegraph_respawn";
+        d.timerTelegraphReapMs = d.conf.telegraphReaparicionMs || 1000;
+        d.x = objetivoX;
+        d.y = objetivoY;
+        d.anilloReaparicion.setVisible(true);
+        SONIDO.reproducirTono(360, 880, 0.16, "triangle", 0.09);
+      }
+    } else if (d.estado === "telegraph_respawn") {
+      d.x = objetivoX;
+      d.y = objetivoY;
+      d.timerTelegraphReapMs -= delta;
+      const durTotal = d.conf.telegraphReaparicionMs || 1000;
+      const progreso = Phaser.Math.Clamp(1 - d.timerTelegraphReapMs / durTotal, 0, 1);
+
+      d.anilloReaparicion.clear();
+      d.anilloReaparicion.lineStyle(3, 0x00e676, 0.85);
+      d.anilloReaparicion.strokeCircle(d.x, d.y, 26 - progreso * 8);
+      d.anilloReaparicion.fillStyle(0xe6fff5, 0.25 + progreso * 0.5);
+      d.anilloReaparicion.fillCircle(d.x, d.y, 6 + progreso * 10);
+
+      if (d.timerTelegraphReapMs <= 0) {
+        d.anilloReaparicion.clear().setVisible(false);
+        d.hp = d.hpMax;
+        d.activo = true;
+        d.estado = "activo";
+        d.timerCuracionMs = d.conf.intervaloCuracionMs || 2000;
+        d.pausaCuracionMs = 0;
+        d.contenedor.setPosition(d.x, d.y).setVisible(true);
+        this.emisorImpactoP2.explode(14, d.x, d.y);
+      }
+    }
+  }
+
+  mostrarTextoCuracion(x, y, texto) {
+    const txt = this.add
+      .text(x, y, texto, {
+        fontFamily: "Impact, 'Arial Black', sans-serif",
+        fontSize: "17px",
+        color: "#00e676",
+        stroke: "#000000",
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5)
+      .setDepth(40);
+    this.tweens.add({
+      targets: txt,
+      y: y - 34,
+      alpha: 0,
+      duration: 580,
+      ease: "Cubic.easeOut",
+      onComplete: () => txt.destroy(),
+    });
+  }
+
+  danarDronSoporte(dano, hitX, hitY) {
+    const d = this.dronSoporte;
+    if (!d || !d.activo || d.estado !== "activo") return;
+
+    d.hp = Math.max(0, d.hp - dano);
+    this.emisorImpactoP1.explode(12, hitX, hitY);
+    SONIDO.impacto("punch");
+    this.mostrarNumeroDano(hitX, hitY - 14, dano, false, 0x00e676);
+
+    if (d.hp <= 0) {
+      d.activo = false;
+      d.contenedor.setVisible(false);
+      d.enlace.clear();
+      this.emisorImpactoP2.explode(26, d.x, d.y);
+      this.cameras.main.shake(150, 0.009);
+      SONIDO.impacto("special");
+
+      // Recompensa al jugador: breve aturdimiento por sobrecarga a SERA-7
+      const stunMs = d.conf.aturdimientoAlRomperMs || 320;
+      if (stunMs > 0 && !this.cpu.derrotado) {
+        this.cpu.cancelarAtaque();
+        this.cpu.bloqueando = false;
+        this.cpu.escudoVisual.setVisible(false);
+        this.cpu.aturdidoMs = Math.max(this.cpu.aturdidoMs, stunMs);
+      }
+
+      this.mostrarTextoCuracion(d.x, d.y - 16, "¡DRON ROTO!");
+
+      if (d.reaparicionesRestantes > 0) {
+        d.reaparicionesRestantes--;
+        d.estado = "esperando_respawn";
+        d.timerReaparicionMs = d.conf.tiempoReaparicionMs || 12000;
+      } else {
+        d.estado = "destruido";
+      }
+    }
+  }
+
   verificarImpactos() {
     if (this.estadoRound !== "fighting") return;
+
+    // 0. Ataque cuerpo a cuerpo de KAI contra el Dron AEGIS (prioridad si conecta en salto)
+    if (
+      this.dronSoporte &&
+      this.dronSoporte.activo &&
+      this.jugador.atacando &&
+      this.jugador.faseAtaque === "active" &&
+      !this.jugador.ataqueYaGolpeo &&
+      this.jugador.hitboxAtaqueActiva
+    ) {
+      const rectP1 = this.jugador.obtenerHitboxAtaque();
+      const rectDron = this.dronSoporte.obtenerHurtbox();
+      if (Phaser.Geom.Intersects.RectangleToRectangle(rectP1, rectDron)) {
+        this.jugador.ataqueYaGolpeo = true;
+        const datos = CONFIG_JUEGO.ATAQUES[this.jugador.tipoAtaque];
+        const danoDron = Math.max(
+          1,
+          Math.round(datos.dano * (this.jugador.factorDanoJugador || 1))
+        );
+        this.jugador.agregarEnergia(CONFIG_JUEGO.ENERGIA_AL_GOLPEAR);
+        this.danarDronSoporte(danoDron, this.dronSoporte.x, this.dronSoporte.y);
+      }
+    }
 
     // 1. Ataques cuerpo a cuerpo del Jugador hacia la CPU
     this.procesarChequeoMelee(this.jugador, this.cpu);
@@ -5190,6 +9446,37 @@ class FightScene extends Phaser.Scene {
     // 2. Ataques cuerpo a cuerpo de la CPU hacia el Jugador
     this.procesarChequeoMelee(this.cpu, this.jugador);
     if (this.estadoRound !== "fighting") return;
+
+    // 2B. Choque entre proyectiles opuestos: se anulan con chispas (anti-spam contra VOLT-9)
+    for (let i = this.proyectiles.length - 1; i >= 0; i--) {
+      const p1 = this.proyectiles[i];
+      if (!p1 || !p1.activo) continue;
+      for (let j = i - 1; j >= 0; j--) {
+        const p2 = this.proyectiles[j];
+        if (!p2 || !p2.activo || p1.atacante === p2.atacante) continue;
+        if (Phaser.Geom.Intersects.RectangleToRectangle(p1.obtenerHitbox(), p2.obtenerHitbox())) {
+          const cx = (p1.x + p2.x) / 2;
+          const cy = (p1.y + p2.y) / 2;
+          p1.destruir();
+          p2.destruir();
+          this.emisorImpactoBloqueo.explode(22, cx, cy);
+          SONIDO.impacto("block");
+          const anillo = this.add
+            .circle(cx, cy, 10, 0xffffff, 0)
+            .setStrokeStyle(3, 0xffd600, 0.95)
+            .setDepth(27);
+          this.tweens.add({
+            targets: anillo,
+            scaleX: 3.4,
+            scaleY: 3.4,
+            alpha: 0,
+            duration: 200,
+            onComplete: () => anillo.destroy(),
+          });
+          break;
+        }
+      }
+    }
 
     // 3. Actualizar y verificar colisión de proyectiles especiales
     for (let i = this.proyectiles.length - 1; i >= 0; i--) {
@@ -5210,6 +9497,28 @@ class FightScene extends Phaser.Scene {
         continue;
       }
 
+      // Colisión de proyectil del jugador contra el Dron AEGIS
+      if (
+        p.atacante === this.jugador &&
+        this.dronSoporte &&
+        this.dronSoporte.activo &&
+        Phaser.Geom.Intersects.RectangleToRectangle(
+          p.obtenerHitbox(),
+          this.dronSoporte.obtenerHurtbox()
+        )
+      ) {
+        const hitX = p.x;
+        const hitY = p.y;
+        p.destruir();
+        this.proyectiles.splice(i, 1);
+        const danoEspDron = Math.max(
+          1,
+          Math.round(CONFIG_JUEGO.ATAQUES.special.dano * (this.jugador.factorDanoJugador || 1))
+        );
+        this.danarDronSoporte(danoEspDron, hitX, hitY);
+        continue;
+      }
+
       const defensor = p.atacante === this.jugador ? this.cpu : this.jugador;
       if (
         !defensor.derrotado &&
@@ -5222,6 +9531,7 @@ class FightScene extends Phaser.Scene {
         const dirImpacto = p.atacante.x <= defensor.x ? 1 : -1;
         const hitX = p.x;
         const hitY = p.y;
+        const fueDisparadoEnFase2 = Boolean(p.disparadoEnFase2);
         p.destruir();
         this.proyectiles.splice(i, 1);
 
@@ -5232,7 +9542,8 @@ class FightScene extends Phaser.Scene {
           hitX,
           hitY,
           dirImpacto,
-          true
+          true,
+          fueDisparadoEnFase2
         );
       }
     }
@@ -5272,15 +9583,48 @@ class FightScene extends Phaser.Scene {
     }
   }
 
-  aplicarImpactoConfirmado(atacante, defensor, datosAtaque, x, y, dirImpacto, esEspecial) {
+  aplicarImpactoConfirmado(
+    atacante,
+    defensor,
+    datosAtaque,
+    x,
+    y,
+    dirImpacto,
+    esEspecial,
+    disparadoEnFase2 = false
+  ) {
     if (this.estadoRound !== "fighting") return;
+    if (defensor.invulnerableMs > 0) return;
+
+    // Aplicar modificadores de daño/knockback (mejoras de KAI, rivales y escudo del dron AEGIS)
+    const mod = atacante.modificadoresFrameData || {};
+    let factorDano = (mod.factorDano || 1) * (atacante.factorDanoJugador || 1);
+    if (esEspecial && atacante.rasgos && atacante.rasgos.factorDanoEspecial) {
+      factorDano *= atacante.rasgos.factorDanoEspecial;
+    }
+    if (defensor === this.cpu && this.dronSoporte && this.dronSoporte.activo) {
+      factorDano *= this.dronSoporte.conf.factorDanoConEscudo || 0.75;
+    }
+    const factorKb = mod.factorKnockback || 1;
+    const danoFinal = Math.max(1, Math.round(datosAtaque.dano * factorDano));
+    const kbFinal = Math.round(datosAtaque.knockback * factorKb);
 
     const resultado = defensor.recibirImpacto(
-      datosAtaque.dano,
-      datosAtaque.knockback,
+      danoFinal,
+      kbFinal,
       datosAtaque.hitstun,
       dirImpacto
     );
+
+    // Pausar la curación del dron AEGIS cuando SERA-7 recibe un golpe (premia la presión)
+    if (
+      defensor === this.cpu &&
+      this.dronSoporte &&
+      this.dronSoporte.activo &&
+      !resultado.bloqueado
+    ) {
+      this.dronSoporte.pausaCuracionMs = this.dronSoporte.conf.pausaCuracionAlGolpeMs || 1500;
+    }
 
     // Si es un golpe normal, llena la barra de energía del atacante
     if (!esEspecial) {
@@ -5354,12 +9698,32 @@ class FightScene extends Phaser.Scene {
 
     // Verificar K.O. inmediato (sin activar hit-stop si el round termina)
     if (defensor.vida <= 0 && this.estadoRound === "fighting") {
+      // Secreto de Habilidad: K.O. a VEX en Fase 2 con Onda Neón disparada DURANTE Fase 2
+      // (funciona tanto en corrida con mejoras como en CORRIDA PURA)
+      if (
+        this.modo === "arcade" &&
+        this.rivalConfig &&
+        this.rivalConfig.esJefe &&
+        defensor === this.cpu &&
+        atacante === this.jugador &&
+        esEspecial &&
+        disparadoEnFase2 &&
+        this.cpu.faseJefe >= 2
+      ) {
+        const resHab = PROGRESO.registrarSecreto("sec_ejecucion_neon");
+        if (resHab.nuevo) {
+          this.secretosPendientesFinRound.push(resHab);
+        }
+      }
       this.finalizarRound("KO");
       return;
     }
 
-    // Transición a Fase 2 del Jefe VEX al bajar del 50 % de vida
+    // Transición a Fase 2 del Jefe VEX al bajar del 50 % de vida (SOLO en Modo Arcade, 1 vez/round)
     if (
+      this.modo === "arcade" &&
+      this.rivalConfig &&
+      this.rivalConfig.esJefe &&
       defensor === this.cpu &&
       this.cpu.rasgos &&
       this.cpu.rasgos.umbralFase2 &&
@@ -5383,18 +9747,61 @@ class FightScene extends Phaser.Scene {
     this.physics.world.pause();
   }
 
+  desvanecerProyectilesConChispas() {
+    for (let i = this.proyectiles.length - 1; i >= 0; i--) {
+      const p = this.proyectiles[i];
+      if (p && p.activo) {
+        const px = p.x;
+        const py = p.y;
+        if (this.emisorImpactoBloqueo) {
+          this.emisorImpactoBloqueo.explode(14, px, py);
+        }
+        const anillo = this.add
+          .circle(px, py, 8, 0xffffff, 0)
+          .setStrokeStyle(2.5, 0xff2a54, 0.9)
+          .setDepth(27);
+        this.tweens.add({
+          targets: anillo,
+          scaleX: 2.6,
+          scaleY: 2.6,
+          alpha: 0,
+          duration: 200,
+          onComplete: () => anillo.destroy(),
+        });
+        p.destruir();
+      }
+    }
+    this.proyectiles = [];
+  }
+
   activarFase2Jefe() {
     const rasgos = this.cpu.rasgos;
+    const durTransicion = Math.min(1200, rasgos.transicionFase2MaxMs || 1050);
+
     this.cpu.faseJefe = 2;
+    this.cpu.cancelarAtaque();
+    this.cpu.bloqueando = false;
+    this.cpu.escudoVisual.setVisible(false);
+    this.cpu.invulnerableMs = durTransicion;
     this.cpu.energiaAlRecibirActual =
       rasgos.energiaAlRecibirFase2 || CONFIG_JUEGO.ENERGIA_AL_RECIBIR;
+    this.transicionFase2Ms = durTransicion;
+    this.iaEstado = "IDLE";
+    this.iaAccionIdle = "esperar";
+    this.iaCadenaPendiente = null;
+    this.iaEspecialDoblePendiente = false;
+    this.iaTimerEspecialDobleMs = 0;
 
-    // Hit-stop largo, flash carmesí, onda de choque, texto "PROTOCOLO OMEGA" y SFX
+    // Congelación justa para ambos lados: desvanecer proyectiles en vuelo con chispas
+    this.desvanecerProyectilesConChispas();
+
+    // Hit-stop largo, flash carmesí, onda de choque, "PROTOCOLO OMEGA", SFX y cambio a BGM jefe_fase2
     this.activarHitStop(rasgos.hitStopFase2Ms || 340);
     this.cameras.main.flash(320, 255, 42, 84);
     this.cameras.main.shake(320, 0.015);
     SONIDO.transicionJefe();
-    this.mostrarTextoAnuncio(rasgos.textoFase2 || "PROTOCOLO OMEGA", "#ff2a54", 1400);
+    SONIDO.iniciarMusica("jefe_fase2", 180);
+    this.mostrarTextoAnuncio(rasgos.textoFase2 || "PROTOCOLO OMEGA", "#ff2a54", 1150);
 
     const pulso = this.add
       .circle(this.cpu.x, this.cpu.y - 60, 22, 0xff2a54, 0.25)
@@ -5491,14 +9898,24 @@ class FightScene extends Phaser.Scene {
       if (this.textoDebugFSM) {
         this.textoDebugFSM.setVisible(false);
       }
+      if (this.textoDebugJugador) {
+        this.textoDebugJugador.setVisible(false);
+      }
       return;
     }
 
-    // 1. Hurtboxes de ambos luchadores en VERDE
-    this.graficosDebug.lineStyle(2, 0x00ff66, 0.95);
-    this.graficosDebug.fillStyle(0x00ff66, 0.15);
+    // 1. Hurtboxes de ambos luchadores (VERDE normal; parpadeo CIAN/BLANCO claro durante i-frames)
+    const pulsoIframe = Math.floor(this.time.now / 42) % 2 === 0;
     [this.jugador, this.cpu].forEach((luchador) => {
       const hurt = luchador.obtenerHurtbox();
+      if (luchador.invulnerableMs > 0) {
+        const colorIf = pulsoIframe ? 0xffffff : 0x00f0ff;
+        this.graficosDebug.lineStyle(3, colorIf, pulsoIframe ? 1 : 0.45);
+        this.graficosDebug.fillStyle(0x00f0ff, pulsoIframe ? 0.34 : 0.06);
+      } else {
+        this.graficosDebug.lineStyle(2, 0x00ff66, 0.95);
+        this.graficosDebug.fillStyle(0x00ff66, 0.15);
+      }
       this.graficosDebug.fillRectShape(hurt);
       this.graficosDebug.strokeRectShape(hurt);
     });
@@ -5525,7 +9942,43 @@ class FightScene extends Phaser.Scene {
       }
     });
 
-    // 4. Estado actual de la FSM + dimensiones de hurtbox escalada encima de la CPU
+    // 3B. Hurtbox propio del Dron AEGIS en el verde de SERA-7 (#00e676, cian reservado a KAI)
+    if (this.dronSoporte && this.dronSoporte.activo) {
+      this.graficosDebug.lineStyle(2, 0x00e676, 1);
+      this.graficosDebug.fillStyle(0x00e676, 0.22);
+      const hurtDron = this.dronSoporte.obtenerHurtbox();
+      this.graficosDebug.fillRectShape(hurtDron);
+      this.graficosDebug.strokeRectShape(hurtDron);
+    }
+
+    // 4. Estado actual de KAI (DASH / DASH-REC / I-FRAMES) y de la FSM de la CPU
+    if (this.textoDebugJugador && this.jugador) {
+      let etqP1 = "IDLE";
+      let colP1 = "#cbd5e1";
+      if (this.jugador.estadoDash === "active") {
+        etqP1 = this.jugador.invulnerableMs > 0 ? "DASH [I-FRAMES]" : "DASH";
+        colP1 = this.jugador.invulnerableMs > 0 ? "#ffffff" : "#00f0ff";
+      } else if (this.jugador.estadoDash === "recovery") {
+        etqP1 = "DASH-REC";
+        colP1 = "#ff7b00";
+      } else if (this.jugador.aturdidoMs > 0) {
+        etqP1 = "STUN";
+        colP1 = "#ff2a54";
+      } else if (this.jugador.atacando) {
+        etqP1 = `ATK:${String(this.jugador.faseAtaque || "").toUpperCase()}`;
+        colP1 = "#ffd600";
+      } else if (this.jugador.bloqueando) {
+        etqP1 = "BLOCK";
+        colP1 = "#38bdf8";
+      }
+      const etqP1Y = Math.max(24, this.jugador.y - this.jugador.altoHurtbox - 14);
+      this.textoDebugJugador
+        .setPosition(this.jugador.x, etqP1Y)
+        .setText(etqP1)
+        .setColor(colP1)
+        .setVisible(true);
+    }
+
     if (this.textoDebugFSM && this.cpu) {
       const coloresEstado = {
         IDLE: "#cbd5e1",
@@ -5573,14 +10026,23 @@ class FightScene extends Phaser.Scene {
       }
     }
 
-    // 2. Evitar que los luchadores se atraviesen (colisión horizontal de cuerpos)
+    // 2. Evitar que los luchadores se atraviesen (salvo durante un Dash con cruce <= 140 px)
+    const atravesandoEnDash = this.jugador.atraviesaEnDash();
     const diffY = Math.abs(this.jugador.y - this.cpu.y);
     const diffX = this.jugador.x - this.cpu.x;
     const distH = Math.abs(diffX);
 
-    if (diffY < 92 && distH < CONFIG_JUEGO.SEPARACION_MIN) {
+    if (!atravesandoEnDash && diffY < 92 && distH < CONFIG_JUEGO.SEPARACION_MIN) {
       const empuje = (CONFIG_JUEGO.SEPARACION_MIN - distH) / 2;
-      if (diffX < 0 || (diffX === 0 && this.jugador.direccion === 1)) {
+      const p1AIzquierda =
+        diffX < 0 ||
+        (diffX === 0 &&
+          (this.jugador.ultimoDirDash !== 0
+            ? this.jugador.ultimoDirDash > 0
+              ? false
+              : true
+            : this.jugador.direccion === 1));
+      if (p1AIzquierda) {
         this.jugador.x -= empuje;
         this.cpu.x += empuje;
       } else {
@@ -5589,7 +10051,7 @@ class FightScene extends Phaser.Scene {
       }
     }
 
-    // 3. Mantener siempre dentro de los límites de la arena
+    // 3. Mantener siempre dentro de los límites de la arena y resolver solape junto a la pared
     this.jugador.x = Phaser.Math.Clamp(
       this.jugador.x,
       CONFIG_JUEGO.LIMITE_IZQ,
@@ -5600,6 +10062,35 @@ class FightScene extends Phaser.Scene {
       CONFIG_JUEGO.LIMITE_IZQ,
       CONFIG_JUEGO.LIMITE_DER
     );
+
+    if (!atravesandoEnDash && diffY < 92) {
+      const distPostClamp = Math.abs(this.jugador.x - this.cpu.x);
+      if (distPostClamp < CONFIG_JUEGO.SEPARACION_MIN) {
+        if (this.jugador.x <= this.cpu.x) {
+          if (this.jugador.x <= CONFIG_JUEGO.LIMITE_IZQ + 1) {
+            this.cpu.x = Math.min(
+              CONFIG_JUEGO.LIMITE_DER,
+              this.jugador.x + CONFIG_JUEGO.SEPARACION_MIN
+            );
+          } else {
+            this.jugador.x = Math.max(
+              CONFIG_JUEGO.LIMITE_IZQ,
+              this.cpu.x - CONFIG_JUEGO.SEPARACION_MIN
+            );
+          }
+        } else if (this.jugador.x >= CONFIG_JUEGO.LIMITE_DER - 1) {
+          this.cpu.x = Math.max(
+            CONFIG_JUEGO.LIMITE_IZQ,
+            this.jugador.x - CONFIG_JUEGO.SEPARACION_MIN
+          );
+        } else {
+          this.jugador.x = Math.min(
+            CONFIG_JUEGO.LIMITE_DER,
+            this.cpu.x + CONFIG_JUEGO.SEPARACION_MIN
+          );
+        }
+      }
+    }
   }
 
   // ==========================================================================
@@ -5627,14 +10118,14 @@ class FightScene extends Phaser.Scene {
       this.vidaFantasmaCPU = this.cpu.vida;
     }
 
-    // Actualizar escala horizontal de barras de vida (respeta origin 0 y origin 1)
+    // Actualizar escala horizontal de barras de vida con vida / vidaMax real (p. ej. 130 HP)
     this.barraVidaP1.scaleX = Phaser.Math.Clamp(
-      this.jugador.vida / CONFIG_JUEGO.VIDA_MAX,
+      this.jugador.vida / this.jugador.vidaMax,
       0,
       1
     );
     this.barraFantasmaP1.scaleX = Phaser.Math.Clamp(
-      this.vidaFantasmaJugador / CONFIG_JUEGO.VIDA_MAX,
+      this.vidaFantasmaJugador / this.jugador.vidaMax,
       0,
       1
     );
@@ -5649,6 +10140,13 @@ class FightScene extends Phaser.Scene {
       0,
       1
     );
+
+    if (this.textoVidaP1) {
+      this.textoVidaP1.setText(`${Math.ceil(this.jugador.vida)}/${this.jugador.vidaMax} HP`);
+    }
+    if (this.textoVidaP2) {
+      this.textoVidaP2.setText(`${Math.ceil(this.cpu.vida)}/${this.cpu.vidaMax} HP`);
+    }
 
     // Actualizar barras de energía y brillo cuando están al 100%
     this.barraEnergiaP1.scaleX = Phaser.Math.Clamp(
@@ -5723,6 +10221,8 @@ class FightScene extends Phaser.Scene {
     this.jugador.actualizar(deltaEfectivo, entradaJugador, 1.0);
     this.cpu.actualizar(deltaEfectivo, entradaCPU, factorVelCPU);
     this.sincronizarEstadoFSMCPU();
+    this.actualizarDronSoporte(deltaEfectivo);
+    this.actualizarLetreroAnomalo(deltaEfectivo);
 
     // 4. Orientación cara a cara y empuje de cuerpos
     this.resolverPosicionYDirecciones(deltaEfectivo);
@@ -5733,20 +10233,24 @@ class FightScene extends Phaser.Scene {
       this.sincronizarEstadoFSMCPU();
       this.actualizarCombos(deltaEfectivo);
 
-      // 6. Temporizador del round (60 segundos)
-      this.tiempoCombateMs += delta;
-      this.acumuladorSegundo += delta;
-      if (this.acumuladorSegundo >= 1000) {
-        this.acumuladorSegundo -= 1000;
-        this.tiempoRestante = Math.max(0, this.tiempoRestante - 1);
-        this.textoTimer.setText(String(this.tiempoRestante));
+      // 6. Temporizador del round (pausado durante la transición PROTOCOLO OMEGA de VEX)
+      if (this.transicionFase2Ms > 0) {
+        this.transicionFase2Ms = Math.max(0, this.transicionFase2Ms - delta);
+      } else {
+        this.tiempoCombateMs += delta;
+        this.acumuladorSegundo += delta;
+        if (this.acumuladorSegundo >= 1000) {
+          this.acumuladorSegundo -= 1000;
+          this.tiempoRestante = Math.max(0, this.tiempoRestante - 1);
+          this.textoTimer.setText(String(this.tiempoRestante));
 
-        if (this.tiempoRestante <= 10) {
-          this.textoTimer.setColor("#ff2a54");
-        }
+          if (this.tiempoRestante <= 10) {
+            this.textoTimer.setColor("#ff2a54");
+          }
 
-        if (this.tiempoRestante <= 0) {
-          this.finalizarRound("TIME");
+          if (this.tiempoRestante <= 0) {
+            this.finalizarRound("TIME");
+          }
         }
       }
     }
@@ -5767,12 +10271,24 @@ class ResultScene extends Phaser.Scene {
 
   init(data) {
     this.modo = (data && data.modo) || "libre";
+    this.esDueloSecreto = Boolean(data && data.esDueloSecreto);
     this.victoria = Boolean(data && data.victoria);
     this.victoriaArcade = Boolean(data && data.victoriaArcade);
-    this.indiceRival = (data && data.indiceRival) || 0;
+    this.capituloActual =
+      data && typeof data.capituloActual === "number"
+        ? data.capituloActual
+        : PROGRESO.datos.capituloActual || 1;
+    this.indiceEncuentro =
+      data && typeof data.indiceEncuentro === "number"
+        ? data.indiceEncuentro
+        : PROGRESO.datos.indiceEncuentro || 0;
     this.rivalDerrotador = (data && data.rivalDerrotador) || null;
     this.estadisticasArcade = (data && data.estadisticasArcade) || null;
     this.historialArcade = (data && data.historialArcade) || [];
+    this.creditosFinales =
+      data && typeof data.creditosFinales === "number"
+        ? data.creditosFinales
+        : PROGRESO.datos.creditos || 0;
     this.roundsJugador = (data && data.roundsJugador) || 0;
     this.roundsCPU = (data && data.roundsCPU) || 0;
     this.dificultad = (data && data.dificultad) || "normal";
@@ -5786,6 +10302,7 @@ class ResultScene extends Phaser.Scene {
       danoCPU: stats.danoCPU || 0,
       comboMaxJugador: stats.comboMaxJugador || 0,
     };
+    this.esNuevoRecord = false;
     this.enTransicion = false;
   }
 
@@ -5845,7 +10362,11 @@ class ResultScene extends Phaser.Scene {
       SONIDO.iniciar();
     });
 
+    this.confirmacionAbierta = false;
+    this.elementosConfirmacion = [];
+
     this.events.once("shutdown", () => {
+      this.cerrarConfirmacionNuevoArcade();
       if (this.input && this.input.keyboard) {
         this.input.keyboard.removeAllListeners();
       }
@@ -5904,20 +10425,20 @@ class ResultScene extends Phaser.Scene {
       : "DERROTA";
     const strokeTitulo = this.victoriaArcade ? "#ffd600" : colorHex;
     const titulo = this.add
-      .text(ANCHO / 2, 60, textoTitulo, {
+      .text(ANCHO / 2, this.victoriaArcade ? 42 : 60, textoTitulo, {
         fontFamily: "Impact, 'Arial Black', sans-serif",
-        fontSize: this.victoriaArcade ? "58px" : "64px",
+        fontSize: this.victoriaArcade ? "48px" : "64px",
         fontStyle: "bold",
         color: "#ffffff",
         stroke: strokeTitulo,
-        strokeThickness: 9,
+        strokeThickness: 8,
       })
       .setOrigin(0.5);
 
     this.tweens.add({
       targets: titulo,
-      scaleX: 1.05,
-      scaleY: 1.05,
+      scaleX: 1.04,
+      scaleY: 1.04,
       duration: 900,
       yoyo: true,
       repeat: -1,
@@ -5928,232 +10449,320 @@ class ResultScene extends Phaser.Scene {
       ? "¡Has dominado la Cyber Arena!"
       : "VEX (CPU) ha ganado el combate. ¡Inténtalo de nuevo!";
     if (this.victoriaArcade) {
-      sub = "¡Has derrotado a los 3 rivales de la escalera Cyber-Dojo!";
+      sub = "¡Has completado los 3 capítulos y los 7 encuentros del Cyber-Dojo!";
     } else if (this.modo === "arcade" && this.rivalDerrotador) {
-      sub = `Derrotado por ${this.rivalDerrotador.nombre} (${this.rivalDerrotador.etiqueta} · ${this.rivalDerrotador.arquetipo}). ¡Inténtalo de nuevo!`;
+      sub = `Derrotado por ${this.rivalDerrotador.nombre} (${this.rivalDerrotador.etiqueta} · ${this.rivalDerrotador.arquetipo}). Reintenta sin perder tu progreso.`;
     }
 
     this.add
-      .text(ANCHO / 2, 110, sub, {
+      .text(ANCHO / 2, this.victoriaArcade ? 82 : 110, sub, {
         fontFamily: "sans-serif",
-        fontSize: "15px",
+        fontSize: "14px",
         color: "#cbd5e1",
       })
       .setOrigin(0.5);
 
-    // Panel izquierdo: estadísticas detalladas (o acumuladas + tabla por rival en Victoria Arcade)
-    const panelStatsX = 350;
-    const panelY = 278;
-    const panelAncho = 540;
-    const panelAlto = 264;
+    // Calificación final (y registro de récord si es Victoria Arcade)
+    const calif = this.calcularCalificacion();
+    const tiempoTotalArcade = this.historialArcade.reduce(
+      (acum, item) => acum + (item.tiempoSeg || 0),
+      0
+    );
+    let infoRecordArcade = null;
+    if (this.victoriaArcade) {
+      infoRecordArcade = PROGRESO.registrarRecordArcade(
+        calif.rango,
+        Math.max(1, tiempoTotalArcade)
+      );
+      this.esNuevoRecord = infoRecordArcade.esNuevoRecord;
+    }
 
-    this.add
-      .rectangle(panelStatsX, panelY, panelAncho, panelAlto, 0x110c1f, 0.92)
-      .setStrokeStyle(2.5, this.victoriaArcade ? 0xffd600 : colorTema, 0.85);
+    let filasCountParaDelay = 6;
 
-    this.add
-      .text(
-        panelStatsX,
-        panelY - 108,
-        this.victoriaArcade ? "RESUMEN ARCADE ACUMULADO" : "ESTADÍSTICAS DEL COMBATE",
-        {
-          fontFamily: "sans-serif",
-          fontSize: "15px",
-          fontStyle: "bold",
-          color: "#ffd600",
-          letterSpacing: 2,
-        }
-      )
-      .setOrigin(0.5);
+    if (this.victoriaArcade) {
+      // ======================================================================
+      // LAYOUT VICTORIA ARCADE: tabla compacta de los 7 encuentros en 960x540
+      // ======================================================================
+      const panelStatsX = 342;
+      const panelY = 276;
+      const panelAncho = 620;
+      const panelAlto = 326;
 
-    const nombreDif =
-      (CONFIG_JUEGO.DIFICULTADES[this.dificultad] &&
-        CONFIG_JUEGO.DIFICULTADES[this.dificultad].nombre) ||
-      "NORMAL";
+      this.add
+        .rectangle(panelStatsX, panelY, panelAncho, panelAlto, 0x110c1f, 0.94)
+        .setStrokeStyle(2.5, 0xffd600, 0.9);
 
-    const filas = this.victoriaArcade
-      ? [
-          { etiqueta: "Daño Infligido / Recibido", texto: `${this.estadisticas.danoJugador} pts  /  ${this.estadisticas.danoCPU} pts` },
-          { etiqueta: "Golpes Acertados", valor: this.estadisticas.golpesJugador, sufijo: "" },
-          { etiqueta: "Golpes Bloqueados", valor: this.estadisticas.golpesBloqueadosJugador, sufijo: "" },
-          { etiqueta: "Combo Máximo", valor: this.estadisticas.comboMaxJugador, sufijo: " Hits" },
-          { etiqueta: "Especiales «Onda Neón»", valor: this.estadisticas.especialesJugador, sufijo: "" },
-        ]
-      : [
-          { etiqueta: "Rounds Ganados (Tú vs CPU)", texto: `${this.roundsJugador}  -  ${this.roundsCPU}` },
-          { etiqueta: "Daño Total Infligido", valor: this.estadisticas.danoJugador, sufijo: " pts" },
-          { etiqueta: "Daño Total Recibido", valor: this.estadisticas.danoCPU, sufijo: " pts", color: "#ff6b8b" },
-          { etiqueta: "Golpes Acertados", valor: this.estadisticas.golpesJugador, sufijo: "" },
-          { etiqueta: "Golpes Bloqueados", valor: this.estadisticas.golpesBloqueadosJugador, sufijo: "" },
-          { etiqueta: "Combo Máximo", valor: this.estadisticas.comboMaxJugador, sufijo: " Hits" },
-          { etiqueta: "Especiales «Onda Neón»", valor: this.estadisticas.especialesJugador, sufijo: "" },
-          { etiqueta: "Dificultad Jugada", texto: nombreDif },
-        ];
-
-    const pasoFilaY = this.victoriaArcade ? 21 : 25;
-    const inicioFilaY = this.victoriaArcade ? panelY - 80 : panelY - 68;
-
-    filas.forEach((fila, idx) => {
-      const y = inicioFilaY + idx * pasoFilaY;
-      const delayMs = 110 + idx * 75;
-      const esNumerica = typeof fila.valor === "number";
-
-      const txtEtiqueta = this.add
-        .text(panelStatsX - 242, y, fila.etiqueta, {
+      this.add
+        .text(panelStatsX, 132, "REGISTRO DE LOS 7 ENCUENTROS ARCADE", {
           fontFamily: "sans-serif",
           fontSize: "14px",
-          color: "#cbd5e1",
+          fontStyle: "bold",
+          color: "#ffd600",
+          letterSpacing: 1.5,
         })
-        .setOrigin(0, 0.5)
-        .setAlpha(0);
+        .setOrigin(0.5);
 
-      const txtValor = this.add
-        .text(
-          panelStatsX + 242,
-          y,
-          esNumerica ? `0${fila.sufijo}` : fila.texto,
-          {
-            fontFamily: "sans-serif",
-            fontSize: "14px",
-            fontStyle: "bold",
-            color: fila.color || colorHex,
-          }
-        )
-        .setOrigin(1, 0.5)
-        .setAlpha(0);
-
-      txtEtiqueta.x -= 14;
-      txtValor.x += 14;
-
-      this.tweens.add({
-        targets: txtEtiqueta,
-        x: panelStatsX - 242,
-        alpha: 1,
-        duration: 240,
-        delay: delayMs,
-        ease: "Quad.easeOut",
-      });
-
-      this.tweens.add({
-        targets: txtValor,
-        x: panelStatsX + 242,
-        alpha: 1,
-        duration: 240,
-        delay: delayMs,
-        ease: "Quad.easeOut",
-      });
-
-      if (esNumerica && fila.valor > 0) {
-        this.tweens.addCounter({
-          from: 0,
-          to: fila.valor,
-          duration: 440,
-          delay: delayMs + 40,
-          ease: "Cubic.easeOut",
-          onUpdate: (tween) => {
-            txtValor.setText(`${Math.round(tween.getValue())}${fila.sufijo}`);
-          },
-        });
-      }
-    });
-
-    // Mini tabla por rival en Victoria Arcade (tiempo, daño recibido, calificación)
-    if (this.victoriaArcade && this.historialArcade.length > 0) {
-      const tablaY = panelY + 36;
-      const linea = this.add.graphics();
-      linea.lineStyle(1.5, 0x334155, 0.9);
-      linea.lineBetween(panelStatsX - 242, tablaY - 14, panelStatsX + 242, tablaY - 14);
+      const xEtiq = 54;
+      const xRival = 128;
+      const xTiempo = 336;
+      const xDano = 468;
+      const xRango = 622;
 
       const estiloCab = {
-        fontFamily: "sans-serif",
+        fontFamily: "monospace",
         fontSize: "12px",
         fontStyle: "bold",
-        color: "#ffd600",
+        color: "#00f0ff",
       };
-      this.add.text(panelStatsX - 242, tablaY, "RIVAL", estiloCab).setOrigin(0, 0.5);
-      this.add.text(panelStatsX - 20, tablaY, "TIEMPO", estiloCab).setOrigin(0.5, 0.5);
-      this.add.text(panelStatsX + 110, tablaY, "DAÑO REC.", estiloCab).setOrigin(0.5, 0.5);
-      this.add.text(panelStatsX + 242, tablaY, "RANGO", estiloCab).setOrigin(1, 0.5);
+      this.add.text(xEtiq, 156, "ETIQ.", estiloCab).setOrigin(0, 0.5);
+      this.add.text(xRival, 156, "RIVAL", estiloCab).setOrigin(0, 0.5);
+      this.add.text(xTiempo, 156, "TIEMPO", estiloCab).setOrigin(0.5, 0.5);
+      this.add.text(xDano, 156, "DAÑO REC.", estiloCab).setOrigin(0.5, 0.5);
+      this.add.text(xRango, 156, "RANGO", estiloCab).setOrigin(1, 0.5);
 
-      this.historialArcade.forEach((item, idx) => {
-        const y = tablaY + 22 + idx * 21;
+      const sepSup = this.add.graphics();
+      sepSup.lineStyle(1, 0x334155, 0.9);
+      sepSup.lineBetween(48, 168, 636, 168);
+
+      const encuentrosMostrar = this.historialArcade.slice(-7);
+      filasCountParaDelay = Math.max(4, encuentrosMostrar.length);
+
+      encuentrosMostrar.forEach((item, idx) => {
+        const y = 184 + idx * 23;
         const califRival = this.calcularCalificacionDatos(
           true,
-          item.roundsJugador,
-          item.roundsCPU,
-          item.estadisticas || { danoJugador: item.danoInfligido, danoCPU: item.danoRecibido },
-          item.dificultad
+          item.roundsJugador || 1,
+          item.roundsCPU || 0,
+          item.estadisticas || { danoJugador: item.danoInfligido || 0, danoCPU: item.danoRecibido || 0 },
+          item.dificultad || "normal"
         );
-        const delayFila = 460 + idx * 90;
+        const delayFila = 120 + idx * 65;
 
-        const t1 = this.add
-          .text(panelStatsX - 242, y, `${item.etiqueta} ${item.nombre}`, {
-            fontFamily: "sans-serif",
-            fontSize: "13px",
+        const tEtiq = this.add
+          .text(xEtiq, y, String(item.etiqueta || "-").padEnd(4, " "), {
+            fontFamily: "monospace",
+            fontSize: "12px",
+            fontStyle: "bold",
+            color: "#ffd600",
+          })
+          .setOrigin(0, 0.5)
+          .setAlpha(0);
+
+        const tRival = this.add
+          .text(xRival, y, String(item.nombre || "RIVAL"), {
+            fontFamily: "monospace",
+            fontSize: "12px",
             color: "#f1f5f9",
           })
           .setOrigin(0, 0.5)
           .setAlpha(0);
 
-        const t2 = this.add
-          .text(panelStatsX - 20, y, `${item.tiempoSeg}s`, {
-            fontFamily: "sans-serif",
-            fontSize: "13px",
+        const tTiempo = this.add
+          .text(xTiempo, y, `${item.tiempoSeg || 0}s`, {
+            fontFamily: "monospace",
+            fontSize: "12px",
             color: "#cbd5e1",
           })
           .setOrigin(0.5, 0.5)
           .setAlpha(0);
 
-        const t3 = this.add
-          .text(panelStatsX + 110, y, `${item.danoRecibido} pts`, {
-            fontFamily: "sans-serif",
-            fontSize: "13px",
+        const tDano = this.add
+          .text(xDano, y, `${item.danoRecibido || 0} pts`, {
+            fontFamily: "monospace",
+            fontSize: "12px",
             color: "#ff6b8b",
           })
           .setOrigin(0.5, 0.5)
           .setAlpha(0);
 
-        const t4 = this.add
-          .text(panelStatsX + 242, y, califRival.rango, {
+        const tRango = this.add
+          .text(xRango, y, califRival.rango, {
             fontFamily: "Impact, 'Arial Black', sans-serif",
-            fontSize: "16px",
+            fontSize: "15px",
             color: califRival.colorHex,
           })
           .setOrigin(1, 0.5)
           .setAlpha(0);
 
         this.tweens.add({
-          targets: [t1, t2, t3, t4],
+          targets: [tEtiq, tRival, tTiempo, tDano, tRango],
           alpha: 1,
-          duration: 240,
+          duration: 220,
           delay: delayFila,
           ease: "Quad.easeOut",
         });
       });
+
+      // Resumen inferior dentro del panel izquierdo (tiempo total, créditos, stats)
+      const sepInf = this.add.graphics();
+      sepInf.lineStyle(1, 0x334155, 0.9);
+      sepInf.lineBetween(48, 352, 636, 352);
+
+      this.add
+        .text(
+          panelStatsX,
+          376,
+          `TIEMPO TOTAL: ${tiempoTotalArcade}s    |    CRÉDITOS TOTALES: ${this.creditosFinales} CR`,
+          {
+            fontFamily: "monospace",
+            fontSize: "14px",
+            fontStyle: "bold",
+            color: "#ffd600",
+          }
+        )
+        .setOrigin(0.5);
+
+      this.add
+        .text(
+          panelStatsX,
+          406,
+          `DAÑO: ${this.estadisticas.danoJugador} / ${this.estadisticas.danoCPU}   |   COMBO MÁX: ${this.estadisticas.comboMaxJugador}   |   ESPECIALES: ${this.estadisticas.especialesJugador}`,
+          {
+            fontFamily: "monospace",
+            fontSize: "12px",
+            color: "#cbd5e1",
+          }
+        )
+        .setOrigin(0.5);
+    } else {
+      // ======================================================================
+      // LAYOUT ESTÁNDAR (Combate Libre o Derrota en Arcade)
+      // ======================================================================
+      const panelStatsX = 350;
+      const panelY = 278;
+      const panelAncho = 540;
+      const panelAlto = 264;
+
+      this.add
+        .rectangle(panelStatsX, panelY, panelAncho, panelAlto, 0x110c1f, 0.92)
+        .setStrokeStyle(2.5, colorTema, 0.85);
+
+      this.add
+        .text(panelStatsX, panelY - 108, "ESTADÍSTICAS DEL COMBATE", {
+          fontFamily: "sans-serif",
+          fontSize: "15px",
+          fontStyle: "bold",
+          color: "#ffd600",
+          letterSpacing: 2,
+        })
+        .setOrigin(0.5);
+
+      const nombreDif =
+        (CONFIG_JUEGO.DIFICULTADES[this.dificultad] &&
+          CONFIG_JUEGO.DIFICULTADES[this.dificultad].nombre) ||
+        "NORMAL";
+
+      const filas = [
+        { etiqueta: "Rounds Ganados (Tú vs CPU)", texto: `${this.roundsJugador}  -  ${this.roundsCPU}` },
+        { etiqueta: "Daño Total Infligido", valor: this.estadisticas.danoJugador, sufijo: " pts" },
+        { etiqueta: "Daño Total Recibido", valor: this.estadisticas.danoCPU, sufijo: " pts", color: "#ff6b8b" },
+        { etiqueta: "Golpes Acertados", valor: this.estadisticas.golpesJugador, sufijo: "" },
+        { etiqueta: "Golpes Bloqueados", valor: this.estadisticas.golpesBloqueadosJugador, sufijo: "" },
+        { etiqueta: "Combo Máximo", valor: this.estadisticas.comboMaxJugador, sufijo: " Hits" },
+        { etiqueta: "Especiales «Onda Neón»", valor: this.estadisticas.especialesJugador, sufijo: "" },
+        { etiqueta: "Dificultad Jugada", texto: nombreDif },
+      ];
+      filasCountParaDelay = filas.length;
+
+      filas.forEach((fila, idx) => {
+        const y = panelY - 68 + idx * 25;
+        const delayMs = 110 + idx * 75;
+        const esNumerica = typeof fila.valor === "number";
+
+        const txtEtiqueta = this.add
+          .text(panelStatsX - 242, y, fila.etiqueta, {
+            fontFamily: "sans-serif",
+            fontSize: "14px",
+            color: "#cbd5e1",
+          })
+          .setOrigin(0, 0.5)
+          .setAlpha(0);
+
+        const txtValor = this.add
+          .text(
+            panelStatsX + 242,
+            y,
+            esNumerica ? `0${fila.sufijo}` : fila.texto,
+            {
+              fontFamily: "sans-serif",
+              fontSize: "14px",
+              fontStyle: "bold",
+              color: fila.color || colorHex,
+            }
+          )
+          .setOrigin(1, 0.5)
+          .setAlpha(0);
+
+        txtEtiqueta.x -= 14;
+        txtValor.x += 14;
+
+        this.tweens.add({
+          targets: txtEtiqueta,
+          x: panelStatsX - 242,
+          alpha: 1,
+          duration: 240,
+          delay: delayMs,
+          ease: "Quad.easeOut",
+        });
+
+        this.tweens.add({
+          targets: txtValor,
+          x: panelStatsX + 242,
+          alpha: 1,
+          duration: 240,
+          delay: delayMs,
+          ease: "Quad.easeOut",
+        });
+
+        if (esNumerica && fila.valor > 0) {
+          this.tweens.addCounter({
+            from: 0,
+            to: fila.valor,
+            duration: 440,
+            delay: delayMs + 40,
+            ease: "Cubic.easeOut",
+            onUpdate: (tween) => {
+              txtValor.setText(`${Math.round(tween.getValue())}${fila.sufijo}`);
+            },
+          });
+        }
+      });
     }
 
-    // Panel derecho: calificación final S / A / B / C / D
-    const calif = this.calcularCalificacion();
-    const panelRangoX = 765;
+    // Panel derecho: calificación final S / A / B / C / D (+ ¡NUEVO RÉCORD! en Victoria Arcade)
+    const panelRangoX = this.victoriaArcade ? 802 : 765;
+    const panelRangoY = this.victoriaArcade ? 276 : 278;
+    const panelRangoW = this.victoriaArcade ? 252 : 240;
+    const panelRangoH = this.victoriaArcade ? 326 : 264;
 
     this.add
-      .rectangle(panelRangoX, panelY, 240, panelAlto, 0x110c1f, 0.92)
+      .rectangle(panelRangoX, panelRangoY, panelRangoW, panelRangoH, 0x110c1f, 0.92)
       .setStrokeStyle(2.5, calif.colorNum, 0.9);
 
+    const etiquetaCategoriaArcade =
+      infoRecordArcade && infoRecordArcade.categoria === "sinMejoras"
+        ? "RANGO GLOBAL · PURO"
+        : "RANGO GLOBAL · MEJORAS";
+
     this.add
-      .text(panelRangoX, panelY - 104, "RANGO FINAL", {
-        fontFamily: "sans-serif",
-        fontSize: "15px",
-        fontStyle: "bold",
-        color: "#ffd600",
-        letterSpacing: 2,
-      })
+      .text(
+        panelRangoX,
+        this.victoriaArcade ? 136 : panelRangoY - 104,
+        this.victoriaArcade ? etiquetaCategoriaArcade : "RANGO FINAL",
+        {
+          fontFamily: "sans-serif",
+          fontSize: this.victoriaArcade ? "13px" : "15px",
+          fontStyle: "bold",
+          color: "#ffd600",
+          letterSpacing: 1.5,
+        }
+      )
       .setOrigin(0.5);
 
     const textoRango = this.add
-      .text(panelRangoX, panelY - 12, calif.rango, {
+      .text(panelRangoX, this.victoriaArcade ? 228 : panelRangoY - 12, calif.rango, {
         fontFamily: "Impact, 'Arial Black', sans-serif",
-        fontSize: "108px",
+        fontSize: this.victoriaArcade ? "102px" : "108px",
         fontStyle: "bold",
         color: "#ffffff",
         stroke: calif.colorHex,
@@ -6164,7 +10773,7 @@ class ResultScene extends Phaser.Scene {
       .setAlpha(0);
 
     const textoLema = this.add
-      .text(panelRangoX, panelY + 68, calif.lema, {
+      .text(panelRangoX, this.victoriaArcade ? 302 : panelRangoY + 68, calif.lema, {
         fontFamily: "sans-serif",
         fontSize: "13px",
         fontStyle: "bold",
@@ -6175,7 +10784,7 @@ class ResultScene extends Phaser.Scene {
       .setAlpha(0);
 
     const textoPuntaje = this.add
-      .text(panelRangoX, panelY + 94, "0 PTS", {
+      .text(panelRangoX, this.victoriaArcade ? 328 : panelRangoY + 94, "0 PTS", {
         fontFamily: "sans-serif",
         fontSize: "14px",
         fontStyle: "bold",
@@ -6184,7 +10793,54 @@ class ResultScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setAlpha(0);
 
-    const delayRango = 140 + filas.length * 80;
+    if (this.victoriaArcade && infoRecordArcade && infoRecordArcade.modoDebug) {
+      this.add
+        .rectangle(panelRangoX, 376, 224, 28, 0x26101c, 0.9)
+        .setStrokeStyle(1.5, 0xff2a54, 0.9);
+      this.add
+        .text(panelRangoX, 376, "[DEBUG] récord no guardado", {
+          fontFamily: "monospace",
+          fontSize: "11px",
+          fontStyle: "bold",
+          color: "#ff6b8b",
+        })
+        .setOrigin(0.5);
+    } else if (this.victoriaArcade && this.esNuevoRecord) {
+      const badgeRec = this.add
+        .rectangle(panelRangoX, 376, 206, 30, 0xffd600, 0.2)
+        .setStrokeStyle(2, 0xffd600, 1);
+      const txtRec = this.add
+        .text(panelRangoX, 376, "★ ¡NUEVO RÉCORD! ★", {
+          fontFamily: "sans-serif",
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#ffd600",
+        })
+        .setOrigin(0.5);
+      this.tweens.add({
+        targets: [badgeRec, txtRec],
+        scaleX: 1.06,
+        scaleY: 1.06,
+        duration: 550,
+        yoyo: true,
+        repeat: -1,
+      });
+    }
+
+    if (this.victoriaArcade && infoRecordArcade) {
+      const textoMejor = infoRecordArcade.mejorRango
+        ? `MEJOR: ${infoRecordArcade.mejorRango} · ${infoRecordArcade.mejorTiempoSeg}s`
+        : "MEJOR: --";
+      this.add
+        .text(panelRangoX, 414, textoMejor, {
+          fontFamily: "monospace",
+          fontSize: "12px",
+          color: "#4ade80",
+        })
+        .setOrigin(0.5);
+    }
+
+    const delayRango = 140 + filasCountParaDelay * 70;
     this.tweens.add({
       targets: textoRango,
       scaleX: 1,
@@ -6228,40 +10884,47 @@ class ResultScene extends Phaser.Scene {
     }
 
     // Botones de acción: Reintentar (ENTER) y Menú (ESC)
-    const btnY = 468;
+    const btnY = this.victoriaArcade ? 484 : 468;
 
     const btnReintentar = this.add
-      .rectangle(ANCHO / 2 - 145, btnY, 255, 50, 0x00f0ff, 0.92)
+      .rectangle(ANCHO / 2 - 155, btnY, 280, 48, 0x00f0ff, 0.92)
       .setStrokeStyle(2.5, 0xffffff, 0.9)
       .setInteractive({ useHandCursor: true });
 
+    const nombreRivalDerrota =
+      (this.rivalDerrotador && this.rivalDerrotador.nombre) || "RIVAL";
     const textoBtnReintentar = this.victoriaArcade
-      ? "ARCADE DE NUEVO [ENTER]"
+      ? "NUEVO ARCADE [ENTER]"
       : this.modo === "arcade"
-      ? "REINTENTAR RIVAL [ENTER]"
+      ? `REINTENTAR ${nombreRivalDerrota} [ENTER]`
       : "REINTENTAR [ENTER]";
 
     this.add
-      .text(ANCHO / 2 - 145, btnY, textoBtnReintentar, {
+      .text(ANCHO / 2 - 155, btnY, textoBtnReintentar, {
         fontFamily: "sans-serif",
-        fontSize: "16px",
+        fontSize: "15px",
         fontStyle: "bold",
         color: "#090612",
       })
       .setOrigin(0.5);
 
     const btnMenu = this.add
-      .rectangle(ANCHO / 2 + 145, btnY, 255, 50, 0x1e1b2e, 0.95)
+      .rectangle(ANCHO / 2 + 155, btnY, 260, 48, 0x1e1b2e, 0.95)
       .setStrokeStyle(2.5, 0xff2a54, 0.9)
       .setInteractive({ useHandCursor: true });
 
     this.add
-      .text(ANCHO / 2 + 145, btnY, "VOLVER AL MENÚ [ESC]", {
-        fontFamily: "sans-serif",
-        fontSize: "17px",
-        fontStyle: "bold",
-        color: "#ffffff",
-      })
+      .text(
+        ANCHO / 2 + 155,
+        btnY,
+        this.esDueloSecreto ? "VOLVER AL VALLE [ESC]" : "VOLVER AL MENÚ [ESC]",
+        {
+          fontFamily: "sans-serif",
+          fontSize: "16px",
+          fontStyle: "bold",
+          color: "#ffffff",
+        }
+      )
       .setOrigin(0.5);
 
     btnReintentar.on("pointerdown", () => this.reintentar());
@@ -6283,31 +10946,23 @@ class ResultScene extends Phaser.Scene {
       if (this.victoriaArcade) {
         transicionarAEscena(
           this,
-          "NextRivalScene",
+          "MenuScene",
           {
-            indiceRival: 0,
-            estadisticasArcade: {
-              golpesJugador: 0,
-              golpesCPU: 0,
-              golpesBloqueadosJugador: 0,
-              especialesJugador: 0,
-              danoJugador: 0,
-              danoCPU: 0,
-              comboMaxJugador: 0,
-            },
-            historialArcade: [],
+            dificultad: this.dificultad,
+            abrirSelectorModoArcade: true,
           },
           300
         );
       } else {
+        // Vuelve exactamente al mismo encuentro (o a SOMBRA-KAI), sin créditos extra
         transicionarAEscena(
           this,
           "FightScene",
           {
             modo: "arcade",
-            indiceRival: this.indiceRival,
-            estadisticasArcade: this.estadisticasArcade,
-            historialArcade: this.historialArcade,
+            esDueloSecreto: this.esDueloSecreto,
+            capituloActual: this.capituloActual,
+            indiceEncuentro: this.indiceEncuentro,
           },
           300
         );
@@ -6322,6 +10977,20 @@ class ResultScene extends Phaser.Scene {
     if (this.enTransicion) return;
     this.enTransicion = true;
     SONIDO.uiMover();
+
+    if (this.esDueloSecreto) {
+      transicionarAEscena(
+        this,
+        "NextRivalScene",
+        {
+          vista: "valle",
+          capituloActual: this.capituloActual,
+          indiceEncuentro: this.indiceEncuentro,
+        },
+        300
+      );
+      return;
+    }
 
     transicionarAEscena(this, "MenuScene", { dificultad: this.dificultad }, 300);
   }

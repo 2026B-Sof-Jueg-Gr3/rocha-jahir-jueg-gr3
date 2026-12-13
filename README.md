@@ -138,6 +138,9 @@ flowchart LR
 | **`P`** o **`ESC`** | Pausar / Reanudar combate |
 | **`H`** | Mostrar / Ocultar visor técnico de *Hurtboxes* (verde) y *Hitboxes* (dorado) en tiempo real |
 | **`M`** | Activar / Silenciar el sintetizador Web Audio API |
+| **`F`** *(en menú)* | Iniciar o continuar **Modo Arcade** (3 capítulos · 7 encuentros) |
+
+> **Modo de pruebas técnicas (`?debug=1`):** Solo si se abre la URL del juego con `?debug=1`, el juego usa una clave aislada (`neonKombat.progreso.debug.v4`), muestra `[DEBUG · guardado aislado]`, la tecla **`0`** ejecuta K.O. instantáneo al rival en combate y la tecla **`9`** añade `+100 CR` en menú/valle para probar la tienda; los récords quedan bloqueados (`[DEBUG] récord no guardado`). Sin ese parámetro en la URL, `0` y `9` no hacen nada.
 
 ---
 

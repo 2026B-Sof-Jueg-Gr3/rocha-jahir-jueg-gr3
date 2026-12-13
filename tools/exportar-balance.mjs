@@ -23,10 +23,10 @@ const RUTA_BALANCE_JSON = path.join(RAIZ_REPO, "my-first-game", "data", "balance
 // 1. PLANTILLA BASE DE COMBATE Y MORFOLOGÍA / RASGOS ESPECIALES POR ARQUETIPO
 // ============================================================================
 const BASE_COMBATE_DEFECTO = {
-  version: "2.0",
+  version: "2.8",
   VIDA_MAX: 100,
   ENERGIA_MAX: 100,
-  TIEMPO_ROUND: 90,
+  TIEMPO_ROUND: 60,
   ROUNDS_PARA_GANAR: 2,
   MAX_ROUNDS: 5,
   GRAVEDAD: 1550,
@@ -118,6 +118,7 @@ const BASE_COMBATE_DEFECTO = {
     },
   },
   IA_GLOBAL: {
+    telegraphMinMs: 300,
     telegraphEspecialMinMs: 450,
     probRetrocederLejos: 0.14,
     rangoDeteccionProyectil: 165,
@@ -131,6 +132,95 @@ const BASE_COMBATE_DEFECTO = {
     probPunoCorto: 0.58,
     distMinSaltoAcercarse: 210,
     probSaltoAcercarse: 0.16,
+  },
+  habilidades: {
+    dash: {
+      distanciaPx: 180,
+      duracionMs: 150,
+      recoveryMs: 200,
+      iframesMs: 60,
+      cooldownMs: 450,
+      ventanaDobleToqueMs: 220,
+      distanciaMaxAtravesarPx: 140,
+    },
+  },
+  configSecretos: {
+    probLetreroObservacion: 0.35,
+    codigoNarrativo: "K08",
+  },
+  paletasKAI: [
+    { id: "cian", nombre: "CIAN-RYU", primario: "#00f0ff", secundario: "#0066ff", esBase: true },
+    { id: "blanco_hielo", nombre: "BLANCO HIELO", primario: "#e6f4ff", secundario: "#7dd3fc", esBase: false },
+    { id: "indigo_neon", nombre: "ÍNDIGO NEÓN", primario: "#4f7cff", secundario: "#38bdf8", esBase: false },
+    { id: "oceano_neon", nombre: "OCÉANO NEÓN", primario: "#009fb8", secundario: "#38bdf8", esBase: false },
+    { id: "lima_pulso", nombre: "VERDE LIMA", primario: "#76ff03", secundario: "#22d3ee", esBase: false },
+  ],
+  rivalSecreto: {
+    id: "sombra_kai",
+    capitulo: 1,
+    etiqueta: "???",
+    nombre: "SOMBRA-KAI",
+    arquetipo: "ESPEJO",
+    esJefe: false,
+    esSecreto: true,
+    roundsParaGanar: 1,
+    tiempoRoundSeg: 60,
+    hp: 100,
+    perfilIA: "normal",
+    telegraphMs: 380,
+    proporciones: {
+      escalaX: 1.0,
+      escalaY: 1.0,
+      anchoTorso: 32,
+      altoTorso: 46,
+      tamCabeza: 24,
+      largoBrazo: 28,
+      largoPierna: 42,
+      grosorExtremidad: 12,
+      antenaDorsal: false,
+    },
+    modificadoresFrameData: {
+      factorStartup: 1.0,
+      factorActive: 1.0,
+      factorRecovery: 1.0,
+      factorDano: 1.0,
+      factorKnockback: 1.0,
+    },
+    fraseEntrada:
+      "«Soy el eco exacto de tu exoesqueleto Cian-Ryu. Si dominas el pulso, demuéstralo contra ti mismo.»",
+    queExige: "Espejo con colores invertidos e IA táctica: usa el DASH para romper su ritmo.",
+    rasgos: {
+      factorVelocidad: 1.0,
+      factorRecovery: 1.0,
+      factorVida: 1.0,
+    },
+  },
+};
+
+const ARCHIVOS_LORE_SECRETOS = {
+  sec_letrero_glitch: {
+    archivoTitulo: "EXPEDIENTE 01 // FRECUENCIA DEL SANTUARIO",
+    archivoTexto:
+      "Aethelgard instaló balizas de interferencia sobre los neones de Neo-Kyoto para alterar los reflejos del dojo Cian-Ryu. Quebrar la baliza expone los ciclos de recarga de sus unidades.",
+    archivoTip: "PATRÓN: VOLT-9 tiene 2.5 s de enfriamiento entre ondas; SERA-7 pausa su cura 1.5 s al recibir golpe.",
+  },
+  sec_ejecucion_neon: {
+    archivoTitulo: "EXPEDIENTE 02 // PROTOCOLO OMEGA Y SERIE K-08",
+    archivoTexto:
+      "Al caer por debajo del 50 % de integridad, VEX desactiva sus limitadores éticos y entra en Protocolo Omega. Solo una descarga de Onda Neón al 100 % sobrecarga su núcleo sin margen de recuperación.",
+    archivoTip: "PATRÓN: El especial doble de VEX deja 650 ms entre ondas y su dash carmesí tiene 240 ms de recovery.",
+  },
+  sec_sombra_kai: {
+    archivoTitulo: "EXPEDIENTE 03 // PROYECTO SOMBRA CIAN-RYU",
+    archivoTexto:
+      "Antes de construir a VEX, Aethelgard escaneó la telemetría nerviosa de KAI para entrenar un clon inverso en la sombra del tatami. Superar al eco confirma que el instinto humano no es replicable.",
+    archivoTip: "PATRÓN: KRON tarda 280 ms en girarse tras un cross-up con DASH a <= 140 px.",
+  },
+  sec_archivo_k08: {
+    archivoTitulo: "EXPEDIENTE 04 // DIRECTIVA CERO (2096)",
+    archivoTexto:
+      "Registro maestro clasificado bajo la serie K-08: el Torneo Cyber-Dojo fue diseñado para absorber el último estilo humano en la red neuronal de Aethelgard. Mientras KAI resista, el dojo permanece libre.",
+    archivoTip: "PATRÓN: Todos los ataques de la CPU telegrafían >= 300 ms y quedan sin guardia durante RECOVER.",
   },
 };
 
@@ -191,6 +281,15 @@ const MORFOLOGIA_POR_RIVAL = {
   },
 };
 
+const QUE_EXIGE_POR_RIVAL = {
+  kibo: "Practica movimiento, puño [J], patada [K], bloqueo [S/↓] y castiga su RECOVER.",
+  nyx: "No te quedes quieto: bloquea su ráfaga rápida y castiga su breve RECOVER.",
+  volt: "Salta sus proyectiles, anúlalos con Onda Neón [L] y acorrállalo.",
+  kron: "Cruza su guardia frontal con DASH o cross-up aéreo y respeta su aura dorada.",
+  sera: "Cambia de objetivo: destruye primero el Dron AEGIS para cortar escudo y cura.",
+  vex: "Prueba total: castiga recovery, salta su especial doble y cruza tras su dash.",
+};
+
 const RASGOS_EXTENDIDOS_POR_RIVAL = {
   nyx: {
     intervaloDecision: 240,
@@ -210,7 +309,7 @@ const RASGOS_EXTENDIDOS_POR_RIVAL = {
   sera: {
     dronSoporte: {
       nombre: "AEGIS",
-      hp: 24,
+      hp: 20,
       anchoHurtbox: 38,
       altoHurtbox: 30,
       offsetX: 52,
@@ -228,6 +327,14 @@ const RASGOS_EXTENDIDOS_POR_RIVAL = {
   },
   vex: {
     textoFase2: "PROTOCOLO OMEGA",
+    factorTelegraphFase2: 0.85,
+    transicionFase2MaxMs: 1050,
+    intervaloEspecialDobleMs: 650,
+    probEspecialDobleFase2: 0.65,
+    probDashFase2: 0.45,
+    dashFase2Velocidad: 540,
+    dashFase2DuracionMs: 180,
+    dashFase2RecoveryMs: 240,
   },
 };
 
@@ -536,6 +643,7 @@ function procesarBestiario(filas, vidaBaseJugador, avisos) {
       htkIntercambios: htkCalculado,
       ttkRoundSeg: ttkCalculado,
       fraseEntrada,
+      queExige: QUE_EXIGE_POR_RIVAL[id] || "Lee su telegraph y castiga su recuperación.",
       rasgos,
     });
 
@@ -597,9 +705,40 @@ function procesarEconomia(filas, costePrimeraMejora) {
 
   const minutosHastaPrimeraMejora = Number((costePrimeraMejora / tasaCreditosPorMin).toFixed(2));
 
+  const buscarCredito = (idBuscado, porDefecto) => {
+    const encontrado = [...grifos, ...sumideros].find((it) => it.id === idBuscado);
+    return encontrado ? Math.abs(Math.round(encontrado.creditos)) : porDefecto;
+  };
+
+  const costesMejora = [1, 2, 3].map((nv) => Math.round(100 * Math.pow(nv, 1.5)));
+  const configJuego = {
+    grifos: {
+      victoriaPorCapitulo: [
+        buscarCredito("grifo_victoria_cap1", 25),
+        buscarCredito("grifo_victoria_cap2", 40),
+        buscarCredito("grifo_victoria_cap3", 60),
+      ],
+      bonoPerfect: buscarCredito("grifo_perfect", 15),
+    },
+    mejoras: {
+      nivelMax: 3,
+      costes: costesMejora,
+      vidaPorNivel: 10,
+      danoPctPorNivel: 0.08,
+      energiaPctPorNivel: 0.1,
+    },
+    consumibles: {
+      recargaTactica: {
+        coste: buscarCredito("sumidero_recarga_tactica", 60),
+        energiaInicialPct: 0.5,
+      },
+    },
+  };
+
   return {
     grifos,
     sumideros,
+    configJuego,
     resumen: {
       costePrimeraMejora,
       tasaCreditosPorMin,
@@ -608,35 +747,99 @@ function procesarEconomia(filas, costePrimeraMejora) {
   };
 }
 
-function procesarCapitulos(filas) {
-  return filas.map((f) => ({
-    capitulo: exigirNumero("capitulos.csv", f, "capitulo", 1, 20, true),
-    id: exigirTexto("capitulos.csv", f, "id_capitulo"),
-    nombre: exigirTexto("capitulos.csv", f, "nombre"),
-    rivales: exigirTexto("capitulos.csv", f, "rivales")
+function procesarCapitulos(filas, listaRivales) {
+  const mapaRivales = new Map(listaRivales.map((r) => [r.id, r]));
+  return filas.map((f) => {
+    const capNum = exigirNumero("capitulos.csv", f, "capitulo", 1, 20, true);
+    const tokens = exigirTexto("capitulos.csv", f, "rivales")
       .split(",")
       .map((s) => s.trim())
-      .filter(Boolean),
-    mecanicaEnsena: exigirTexto("capitulos.csv", f, "mecanica_ensena"),
-    picoValleDificultad: exigirTexto("capitulos.csv", f, "pico_valle_dificultad"),
-    intensidad: exigirNumero("capitulos.csv", f, "intensidad_1_10", 1, 10),
-    tiempoRoundSeg: exigirNumero("capitulos.csv", f, "tiempo_round_seg", 5, 600, true),
-    bonoCreditos: exigirNumero("capitulos.csv", f, "bono_creditos", 0, 10000, true),
-    notasRitmo: String(f.notas_ritmo ?? "").trim(),
-  }));
+      .filter(Boolean);
+
+    const encuentros = tokens.map((token, idx) => {
+      const partes = token.split(":");
+      const rivalId = partes[0].trim();
+      const rivalBase = mapaRivales.get(rivalId);
+      if (!rivalBase) {
+        throw new Error(`capitulos.csv (cap ${capNum}): rival "${rivalId}" no existe en bestiario.csv.`);
+      }
+      const hpOverride = partes[1] && partes[1].trim() !== "" ? Number(partes[1]) : undefined;
+      const etiqueta = partes[2] && partes[2].trim() !== "" ? partes[2].trim() : rivalBase.etiqueta;
+      const tiempoRoundEnc =
+        partes[3] && partes[3].trim() !== ""
+          ? Number(partes[3])
+          : exigirNumero("capitulos.csv", f, "tiempo_round_seg", 30, 120, true);
+      if (!Number.isInteger(tiempoRoundEnc) || tiempoRoundEnc < 30 || tiempoRoundEnc > 120) {
+        throw new Error(
+          `capitulos.csv (cap ${capNum}, ${rivalId}): tiempoRoundSeg (${tiempoRoundEnc}) fuera de rango [30..120].`
+        );
+      }
+
+      const rolRitmo =
+        hpOverride !== undefined
+          ? "VALLE"
+          : rivalBase.esJefe
+          ? "CLIMAX"
+          : idx === tokens.length - 1
+          ? "PICO"
+          : idx === 0 && capNum === 1
+          ? "VALLE"
+          : "ASCENSO";
+
+      const enc = {
+        rivalId,
+        etiqueta,
+        rolRitmo,
+        tiempoRoundSeg: tiempoRoundEnc,
+      };
+      if (Number.isFinite(hpOverride) && hpOverride > 0) {
+        enc.hpOverride = hpOverride;
+      }
+      return enc;
+    });
+
+    const desbloquea = String(f.desbloquea_habilidad ?? "").trim();
+
+    return {
+      capitulo: capNum,
+      id: exigirTexto("capitulos.csv", f, "id_capitulo"),
+      nombre: exigirTexto("capitulos.csv", f, "nombre"),
+      subtitulo: String(f.subtitulo ?? "").trim(),
+      rivales: encuentros.map((e) => e.rivalId),
+      encuentros,
+      mecanicaEnsena: exigirTexto("capitulos.csv", f, "mecanica_ensena"),
+      desbloqueaHabilidad: desbloquea || null,
+      picoValleDificultad: exigirTexto("capitulos.csv", f, "pico_valle_dificultad"),
+      intensidad: exigirNumero("capitulos.csv", f, "intensidad_1_10", 1, 10),
+      tiempoRoundSeg: exigirNumero("capitulos.csv", f, "tiempo_round_seg", 5, 600, true),
+      bonoCreditos: exigirNumero("capitulos.csv", f, "bono_creditos", 0, 10000, true),
+      notasRitmo: String(f.notas_ritmo ?? "").trim(),
+    };
+  });
 }
 
 function procesarSecretos(filas) {
   const tiposValidos = ["observacion", "habilidad", "retorno", "narrativo"];
-  return filas.map((f) => ({
-    id: exigirTexto("secretos.csv", f, "id"),
-    tipo: exigirTexto("secretos.csv", f, "tipo", tiposValidos),
-    nombre: exigirTexto("secretos.csv", f, "nombre"),
-    pistaVisible: exigirTexto("secretos.csv", f, "pista_visible"),
-    condicion: exigirTexto("secretos.csv", f, "condicion"),
-    premioCreditos: exigirNumero("secretos.csv", f, "premio_creditos", 0, 10000, true),
-    premioExtra: exigirTexto("secretos.csv", f, "premio_extra"),
-  }));
+  return filas.map((f) => {
+    const id = exigirTexto("secretos.csv", f, "id");
+    const lore = ARCHIVOS_LORE_SECRETOS[id] || {
+      archivoTitulo: `EXPEDIENTE // ${id.toUpperCase()}`,
+      archivoTexto: "Registro clasificado de Aethelgard recuperado en la Cyber Arena.",
+      archivoTip: "Observa los destellos de telegraph para castigar cada ventana de recuperación.",
+    };
+    return {
+      id,
+      tipo: exigirTexto("secretos.csv", f, "tipo", tiposValidos),
+      nombre: exigirTexto("secretos.csv", f, "nombre"),
+      pista: exigirTexto("secretos.csv", f, "pista_visible"),
+      condicion: exigirTexto("secretos.csv", f, "condicion"),
+      premioCreditos: exigirNumero("secretos.csv", f, "premio_creditos", 0, 10000, true),
+      premioPaleta: exigirTexto("secretos.csv", f, "premio_extra"),
+      archivoTitulo: lore.archivoTitulo,
+      archivoTexto: lore.archivoTexto,
+      archivoTip: lore.archivoTip,
+    };
+  });
 }
 
 // ============================================================================
@@ -715,6 +918,12 @@ function cargarBaseExistente() {
         ...structuredClone(BASE_COMBATE_DEFECTO.IA_GLOBAL),
         ...(actual.IA_GLOBAL || {}),
       },
+      habilidades: {
+        dash: {
+          ...structuredClone(BASE_COMBATE_DEFECTO.habilidades.dash),
+          ...((actual.habilidades && actual.habilidades.dash) || {}),
+        },
+      },
     };
   } catch {
     return structuredClone(BASE_COMBATE_DEFECTO);
@@ -734,18 +943,20 @@ function ejecutar() {
     avisos
   );
   const economia = procesarEconomia(leerCSV("economia.csv"), mejora1.costeCreditos);
-  const capitulos = procesarCapitulos(leerCSV("capitulos.csv"));
+  const capitulos = procesarCapitulos(leerCSV("capitulos.csv"), listaRivales);
   const secretos = procesarSecretos(leerCSV("secretos.csv"));
 
-  const tiempoRound = Math.max(...capitulos.map((c) => c.tiempoRoundSeg));
-  const metas = auditarMetasPDF(listaBestiario, economia, tiempoRound);
+  const tiempoRoundJefe = Math.max(
+    ...capitulos.flatMap((c) => c.encuentros.map((e) => e.tiempoRoundSeg || 60))
+  );
+  const metas = auditarMetasPDF(listaBestiario, economia, tiempoRoundJefe);
 
   const base = cargarBaseExistente();
   const salida = {
-    version: "2.0",
+    version: "2.8",
     VIDA_MAX: nivelBase.vidaMax,
     ENERGIA_MAX: base.ENERGIA_MAX,
-    TIEMPO_ROUND: tiempoRound,
+    TIEMPO_ROUND: 60,
     ROUNDS_PARA_GANAR: base.ROUNDS_PARA_GANAR,
     MAX_ROUNDS: base.MAX_ROUNDS,
     GRAVEDAD: base.GRAVEDAD,
@@ -771,10 +982,20 @@ function ejecutar() {
     },
     DIFICULTADES: base.DIFICULTADES,
     IA_GLOBAL: base.IA_GLOBAL,
+    habilidades: base.habilidades,
+    economia: economia.configJuego,
+    configSecretos: structuredClone(BASE_COMBATE_DEFECTO.configSecretos),
+    paletasKAI: structuredClone(BASE_COMBATE_DEFECTO.paletasKAI),
+    rivalSecreto: structuredClone(BASE_COMBATE_DEFECTO.rivalSecreto),
+    secretos,
     rivales: listaRivales,
+    capitulos,
     PROGRESION_JUGADOR: nivelesJugador,
-    ECONOMIA: economia,
-    CAPITULOS: capitulos,
+    ECONOMIA: {
+      grifos: economia.grifos,
+      sumideros: economia.sumideros,
+      resumen: economia.resumen,
+    },
     SECRETOS: secretos,
     METAS_BALANCE: metas,
   };
@@ -797,7 +1018,7 @@ function ejecutar() {
     `  [${metas.rivalBasicoHTK.cumple ? "OK" : "WARN"}] Rival básico (${metas.rivalBasicoHTK.rival}): HTK = ${metas.rivalBasicoHTK.valor} intercambios (meta: ${metas.rivalBasicoHTK.meta})`
   );
   console.log(
-    `  [${metas.jefeTTKRound.cumple ? "OK" : "WARN"}] Jefe (${metas.jefeTTKRound.jefe}): TTK = ${metas.jefeTTKRound.valorSeg} s/round con reloj de ${tiempoRound} s (meta: ${metas.jefeTTKRound.meta})`
+    `  [${metas.jefeTTKRound.cumple ? "OK" : "WARN"}] Jefe (${metas.jefeTTKRound.jefe}): TTK = ${metas.jefeTTKRound.valorSeg} s/round con reloj de ${tiempoRoundJefe} s (meta: ${metas.jefeTTKRound.meta})`
   );
   console.log(
     `  [${metas.primeraMejoraMinutos.cumple ? "OK" : "WARN"}] 1.ª Mejora (${metas.primeraMejoraMinutos.costeCreditos} cr @ ${metas.primeraMejoraMinutos.tasaCreditosPorMin} cr/min): ${metas.primeraMejoraMinutos.valorMin} min (meta: ${metas.primeraMejoraMinutos.meta})`

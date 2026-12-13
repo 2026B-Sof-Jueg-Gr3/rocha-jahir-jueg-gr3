@@ -1,8 +1,8 @@
 {
-  "version": "2.0",
+  "version": "2.8",
   "VIDA_MAX": 100,
   "ENERGIA_MAX": 100,
-  "TIEMPO_ROUND": 90,
+  "TIEMPO_ROUND": 60,
   "ROUNDS_PARA_GANAR": 2,
   "MAX_ROUNDS": 5,
   "GRAVEDAD": 1550,
@@ -94,6 +94,7 @@
     }
   },
   "IA_GLOBAL": {
+    "telegraphMinMs": 300,
     "telegraphEspecialMinMs": 450,
     "probRetrocederLejos": 0.14,
     "rangoDeteccionProyectil": 165,
@@ -108,6 +109,174 @@
     "distMinSaltoAcercarse": 210,
     "probSaltoAcercarse": 0.16
   },
+  "habilidades": {
+    "dash": {
+      "distanciaPx": 180,
+      "duracionMs": 150,
+      "recoveryMs": 200,
+      "iframesMs": 60,
+      "cooldownMs": 450,
+      "ventanaDobleToqueMs": 220,
+      "distanciaMaxAtravesarPx": 140
+    }
+  },
+  "economia": {
+    "grifos": {
+      "victoriaPorCapitulo": [
+        25,
+        40,
+        60
+      ],
+      "bonoPerfect": 15
+    },
+    "mejoras": {
+      "nivelMax": 3,
+      "costes": [
+        100,
+        283,
+        520
+      ],
+      "vidaPorNivel": 10,
+      "danoPctPorNivel": 0.08,
+      "energiaPctPorNivel": 0.1
+    },
+    "consumibles": {
+      "recargaTactica": {
+        "coste": 60,
+        "energiaInicialPct": 0.5
+      }
+    }
+  },
+  "configSecretos": {
+    "probLetreroObservacion": 0.35,
+    "codigoNarrativo": "K08"
+  },
+  "paletasKAI": [
+    {
+      "id": "cian",
+      "nombre": "CIAN-RYU",
+      "primario": "#00f0ff",
+      "secundario": "#0066ff",
+      "esBase": true
+    },
+    {
+      "id": "blanco_hielo",
+      "nombre": "BLANCO HIELO",
+      "primario": "#e6f4ff",
+      "secundario": "#7dd3fc",
+      "esBase": false
+    },
+    {
+      "id": "indigo_neon",
+      "nombre": "ÍNDIGO NEÓN",
+      "primario": "#4f7cff",
+      "secundario": "#38bdf8",
+      "esBase": false
+    },
+    {
+      "id": "oceano_neon",
+      "nombre": "OCÉANO NEÓN",
+      "primario": "#009fb8",
+      "secundario": "#38bdf8",
+      "esBase": false
+    },
+    {
+      "id": "lima_pulso",
+      "nombre": "VERDE LIMA",
+      "primario": "#76ff03",
+      "secundario": "#22d3ee",
+      "esBase": false
+    }
+  ],
+  "rivalSecreto": {
+    "id": "sombra_kai",
+    "capitulo": 1,
+    "etiqueta": "???",
+    "nombre": "SOMBRA-KAI",
+    "arquetipo": "ESPEJO",
+    "esJefe": false,
+    "esSecreto": true,
+    "roundsParaGanar": 1,
+    "tiempoRoundSeg": 60,
+    "hp": 100,
+    "perfilIA": "normal",
+    "telegraphMs": 380,
+    "proporciones": {
+      "escalaX": 1,
+      "escalaY": 1,
+      "anchoTorso": 32,
+      "altoTorso": 46,
+      "tamCabeza": 24,
+      "largoBrazo": 28,
+      "largoPierna": 42,
+      "grosorExtremidad": 12,
+      "antenaDorsal": false
+    },
+    "modificadoresFrameData": {
+      "factorStartup": 1,
+      "factorActive": 1,
+      "factorRecovery": 1,
+      "factorDano": 1,
+      "factorKnockback": 1
+    },
+    "fraseEntrada": "«Soy el eco exacto de tu exoesqueleto Cian-Ryu. Si dominas el pulso, demuéstralo contra ti mismo.»",
+    "queExige": "Espejo con colores invertidos e IA táctica: usa el DASH para romper su ritmo.",
+    "rasgos": {
+      "factorVelocidad": 1,
+      "factorRecovery": 1,
+      "factorVida": 1
+    }
+  },
+  "secretos": [
+    {
+      "id": "sec_letrero_glitch",
+      "tipo": "observacion",
+      "nombre": "Frecuencia Rota",
+      "pista": "En la Cyber Arena Arcade un letrero de neon AETHELGARD // 96 parpadea con chispas cian; golpealo con patada aerea [K] o atraviesalo con DASH",
+      "condicion": "Golpear con patada aerea [K] o atravesar con DASH el letrero anomalo en Modo Arcade",
+      "premioCreditos": 40,
+      "premioPaleta": "blanco_hielo",
+      "archivoTitulo": "EXPEDIENTE 01 // FRECUENCIA DEL SANTUARIO",
+      "archivoTexto": "Aethelgard instaló balizas de interferencia sobre los neones de Neo-Kyoto para alterar los reflejos del dojo Cian-Ryu. Quebrar la baliza expone los ciclos de recarga de sus unidades.",
+      "archivoTip": "PATRÓN: VOLT-9 tiene 2.5 s de enfriamiento entre ondas; SERA-7 pausa su cura 1.5 s al recibir golpe."
+    },
+    {
+      "id": "sec_ejecucion_neon",
+      "tipo": "habilidad",
+      "nombre": "Ejecucion Neon",
+      "pista": "El nucleo de VEX colapsa bajo sobrecarga pura: remata a VEX en Fase 2 (PROTOCOLO OMEGA) con la Onda Neon [L]",
+      "condicion": "Lograr el K.O. final contra VEX en Fase 2 usando Onda Neon [L] en Modo Arcade",
+      "premioCreditos": 60,
+      "premioPaleta": "indigo_neon",
+      "archivoTitulo": "EXPEDIENTE 02 // PROTOCOLO OMEGA Y SERIE K-08",
+      "archivoTexto": "Al caer por debajo del 50 % de integridad, VEX desactiva sus limitadores éticos y entra en Protocolo Omega. Solo una descarga de Onda Neón al 100 % sobrecarga su núcleo sin margen de recuperación.",
+      "archivoTip": "PATRÓN: El especial doble de VEX deja 650 ms entre ondas y su dash carmesí tiene 240 ms de recovery."
+    },
+    {
+      "id": "sec_sombra_kai",
+      "tipo": "retorno",
+      "nombre": "Eco del Exoesqueleto",
+      "pista": "Al volver al Capitulo 1 en una nueva corrida con el DASH ya desbloqueado surge una anomalia ??? en el valle",
+      "condicion": "Aceptar el duelo opcional ??? en el valle del Cap. 1 con DASH y vencer a SOMBRA-KAI",
+      "premioCreditos": 100,
+      "premioPaleta": "oceano_neon",
+      "archivoTitulo": "EXPEDIENTE 03 // PROYECTO SOMBRA CIAN-RYU",
+      "archivoTexto": "Antes de construir a VEX, Aethelgard escaneó la telemetría nerviosa de KAI para entrenar un clon inverso en la sombra del tatami. Superar al eco confirma que el instinto humano no es replicable.",
+      "archivoTip": "PATRÓN: KRON tarda 280 ms en girarse tras un cross-up con DASH a <= 140 px."
+    },
+    {
+      "id": "sec_archivo_k08",
+      "tipo": "narrativo",
+      "nombre": "Archivo K-08 de Aethelgard",
+      "pista": "En la 2.a pantalla de IntroScene figura un codigo de serie tachado en el expediente de VEX; introducelo en ARCHIVOS",
+      "condicion": "Introducir el codigo de serie K08 en la galeria ARCHIVOS del menu (Intro rejugable desde ARCHIVOS)",
+      "premioCreditos": 50,
+      "premioPaleta": "lima_pulso",
+      "archivoTitulo": "EXPEDIENTE 04 // DIRECTIVA CERO (2096)",
+      "archivoTexto": "Registro maestro clasificado bajo la serie K-08: el Torneo Cyber-Dojo fue diseñado para absorber el último estilo humano en la red neuronal de Aethelgard. Mientras KAI resista, el dojo permanece libre.",
+      "archivoTip": "PATRÓN: Todos los ataques de la CPU telegrafían >= 300 ms y quedan sin guardia durante RECOVER."
+    }
+  ],
   "rivales": [
     {
       "id": "kibo",
@@ -150,6 +319,7 @@
       "htkIntercambios": 3,
       "ttkRoundSeg": 13,
       "fraseEntrada": "«Unidad de calibración KIBO-01 en línea. Iniciando rutina básica de impacto.»",
+      "queExige": "Practica movimiento, puño [J], patada [K], bloqueo [S/↓] y castiga su RECOVER.",
       "rasgos": {
         "factorVelocidad": 0.72,
         "factorRecovery": 1.35,
@@ -170,8 +340,8 @@
       "esJefe": false,
       "roundsParaGanar": 1,
       "colores": {
-        "primario": "#00ffc8",
-        "secundario": "#00b894"
+        "primario": "#ff6d00",
+        "secundario": "#ffab40"
       },
       "proporciones": {
         "escalaX": 0.94,
@@ -202,6 +372,7 @@
       "htkIntercambios": 3,
       "ttkRoundSeg": 22,
       "fraseEntrada": "«Protocolo de asalto activado. Si dudas un segundo en mi rango, caes.»",
+      "queExige": "No te quedes quieto: bloquea su ráfaga rápida y castiga su breve RECOVER.",
       "rasgos": {
         "factorVelocidad": 1.22,
         "factorRecovery": 0.78,
@@ -256,6 +427,7 @@
       "htkIntercambios": 3,
       "ttkRoundSeg": 30,
       "fraseEntrada": "«Distancia óptima fijada. Ningún artista marcial supera a un pulso de fotones.»",
+      "queExige": "Salta sus proyectiles, anúlalos con Onda Neón [L] y acorrállalo.",
       "rasgos": {
         "factorVelocidad": 1.05,
         "factorRecovery": 1.2,
@@ -317,6 +489,7 @@
       "htkIntercambios": 4,
       "ttkRoundSeg": 46,
       "fraseEntrada": "«Mi blindaje absorbe tu técnica. Ningún golpe frontal quebrará esta muralla.»",
+      "queExige": "Cruza su guardia frontal con DASH o cross-up aéreo y respeta su aura dorada.",
       "rasgos": {
         "factorVelocidad": 0.8,
         "factorRecovery": 1.2,
@@ -368,13 +541,14 @@
       "htkIntercambios": 4,
       "ttkRoundSeg": 40,
       "fraseEntrada": "«Unidad AEGIS desplegada. Mientras mi satélite orbite la arena, tu ofensiva es inútil.»",
+      "queExige": "Cambia de objetivo: destruye primero el Dron AEGIS para cortar escudo y cura.",
       "rasgos": {
         "factorVelocidad": 0.96,
         "factorRecovery": 1.08,
         "factorVida": 1.05,
         "dronSoporte": {
           "nombre": "AEGIS",
-          "hp": 24,
+          "hp": 20,
           "anchoHurtbox": 38,
           "altoHurtbox": 30,
           "offsetX": 52,
@@ -437,17 +611,129 @@
       "htkIntercambios": 5,
       "ttkRoundSeg": 70,
       "fraseEntrada": "«El instinto humano es un error de cálculo. Prepárate para ser purgado.»",
+      "queExige": "Prueba total: castiga recovery, salta su especial doble y cruza tras su dash.",
       "rasgos": {
         "factorVelocidad": 1,
         "factorRecovery": 1,
         "factorVida": 1.5,
         "textoFase2": "PROTOCOLO OMEGA",
+        "factorTelegraphFase2": 0.85,
+        "transicionFase2MaxMs": 1050,
+        "intervaloEspecialDobleMs": 650,
+        "probEspecialDobleFase2": 0.65,
+        "probDashFase2": 0.45,
+        "dashFase2Velocidad": 540,
+        "dashFase2DuracionMs": 180,
+        "dashFase2RecoveryMs": 240,
         "umbralFase2": 0.5,
         "hitStopFase2Ms": 340,
         "energiaAlRecibirFase2": 25,
         "probEspecialFase2": 0.96,
         "probCadenaPunoPatada": 0.72
       }
+    }
+  ],
+  "capitulos": [
+    {
+      "capitulo": 1,
+      "id": "cap_1_base",
+      "nombre": "BASE",
+      "subtitulo": "Fundamentos del Cyber-Dojo",
+      "rivales": [
+        "kibo",
+        "nyx"
+      ],
+      "encuentros": [
+        {
+          "rivalId": "kibo",
+          "etiqueta": "1-1",
+          "rolRitmo": "VALLE",
+          "tiempoRoundSeg": 60
+        },
+        {
+          "rivalId": "nyx",
+          "etiqueta": "1-2",
+          "rolRitmo": "PICO",
+          "tiempoRoundSeg": 60
+        }
+      ],
+      "mecanicaEnsena": "Movimiento, puño [J], patada [K], bloqueo [S/↓] y castigo en RECOVER",
+      "desbloqueaHabilidad": "dash",
+      "picoValleDificultad": "VALLE_A_PICO",
+      "intensidad": 6,
+      "tiempoRoundSeg": 60,
+      "bonoCreditos": 30,
+      "notasRitmo": "Cap. 1: Dron KIBO-01 (valle, 60s) -> NYX Presionador (pico, 60s). Al cerrar desbloquea DASH."
+    },
+    {
+      "capitulo": 2,
+      "id": "cap_2_habilidad",
+      "nombre": "NUEVA HABILIDAD",
+      "subtitulo": "Dominio de Distancia y Blindaje",
+      "rivales": [
+        "kibo",
+        "volt",
+        "kron"
+      ],
+      "encuentros": [
+        {
+          "rivalId": "kibo",
+          "etiqueta": "2-V",
+          "rolRitmo": "VALLE",
+          "tiempoRoundSeg": 60,
+          "hpOverride": 55
+        },
+        {
+          "rivalId": "volt",
+          "etiqueta": "2-1",
+          "rolRitmo": "ASCENSO",
+          "tiempoRoundSeg": 60
+        },
+        {
+          "rivalId": "kron",
+          "etiqueta": "2-2",
+          "rolRitmo": "PICO",
+          "tiempoRoundSeg": 60
+        }
+      ],
+      "mecanicaEnsena": "Uso del DASH (doble toque A/D o SHIFT + dirección), salto sobre proyectiles y cross-up ante Super Armor",
+      "desbloqueaHabilidad": null,
+      "picoValleDificultad": "VALLE_ASCENSO_PICO",
+      "intensidad": 8,
+      "tiempoRoundSeg": 60,
+      "bonoCreditos": 45,
+      "notasRitmo": "Cap. 2: Valle corto con Dron (55 HP, 60s) -> VOLT-9 (60s) -> KRON Tanque (60s)."
+    },
+    {
+      "capitulo": 3,
+      "id": "cap_3_maestria",
+      "nombre": "MAESTRIA",
+      "subtitulo": "Juicio Final de Aethelgard",
+      "rivales": [
+        "sera",
+        "vex"
+      ],
+      "encuentros": [
+        {
+          "rivalId": "sera",
+          "etiqueta": "3-1",
+          "rolRitmo": "ASCENSO",
+          "tiempoRoundSeg": 75
+        },
+        {
+          "rivalId": "vex",
+          "etiqueta": "JEFE",
+          "rolRitmo": "CLIMAX",
+          "tiempoRoundSeg": 99
+        }
+      ],
+      "mecanicaEnsena": "Cambio de objetivo (destruir Dron AEGIS) y prueba total ante VEX en 2 Fases",
+      "desbloqueaHabilidad": null,
+      "picoValleDificultad": "ESCALON_A_CLIMAX",
+      "intensidad": 10,
+      "tiempoRoundSeg": 99,
+      "bonoCreditos": 60,
+      "notasRitmo": "Cap. 3: SERA-7 + AEGIS (75s) -> VEX Jefe Final (99s, mejor de 3, Protocolo Omega <50% HP)."
     }
   ],
   "PROGRESION_JUGADOR": [
@@ -521,178 +807,152 @@
   "ECONOMIA": {
     "grifos": [
       {
-        "id": "grifo_victoria",
+        "id": "grifo_victoria_cap1",
         "categoria": "combate",
-        "concepto": "Victoria en combate (al mejor de 3 rounds)",
-        "creditos": 45,
-        "frecuenciaPorMin": 0.45,
-        "aporteCreditosMin": 20.25,
-        "notas": "Fuente principal (~1 duelo cada 1.5 min con ~68% de victorias iniciales)"
+        "concepto": "Victoria en Capitulo 1 (BASE)",
+        "creditos": 25,
+        "frecuenciaPorMin": 0.42,
+        "aporteCreditosMin": 10.5,
+        "notas": "2 encuentros rapidos a 1 round (KIBO-01 y NYX); 0 CR al perder"
       },
       {
-        "id": "grifo_derrota",
+        "id": "grifo_victoria_cap2",
         "categoria": "combate",
-        "concepto": "Consolacion por derrota completada",
-        "creditos": 15,
-        "frecuenciaPorMin": 0.22,
-        "aporteCreditosMin": 3.3,
-        "notas": "Evita bloqueo de progresion cuando el jugador pierde aprendiendo patrones"
+        "concepto": "Victoria en Capitulo 2 (NUEVA HABILIDAD)",
+        "creditos": 40,
+        "frecuenciaPorMin": 0.3,
+        "aporteCreditosMin": 12,
+        "notas": "Valle 2-V (KIBO 55HP) + VOLT-9 + KRON; completa los primeros 100 CR en 2-V"
+      },
+      {
+        "id": "grifo_victoria_cap3",
+        "categoria": "combate",
+        "concepto": "Victoria en Capitulo 3 (MAESTRIA)",
+        "creditos": 60,
+        "frecuenciaPorMin": 0.05,
+        "aporteCreditosMin": 3,
+        "notas": "SERA-7 y VEX (mejor de 3); impulsa mejoras de nivel 2 y 3"
       },
       {
         "id": "grifo_perfect",
         "categoria": "maestria",
-        "concepto": "Bono por Round Perfect (100% HP restante)",
-        "creditos": 25,
-        "frecuenciaPorMin": 0.08,
-        "aporteCreditosMin": 2,
-        "notas": "Recompensa el bloqueo limpio y el control de espacio"
+        "concepto": "Bono por Victoria Perfect (100% HP y 0 rounds perdidos)",
+        "creditos": 15,
+        "frecuenciaPorMin": 0.15,
+        "aporteCreditosMin": 2.25,
+        "notas": "Recompensa lectura limpia de telegraph y bloqueo preciso"
       },
       {
         "id": "grifo_capitulo",
         "categoria": "progresion",
-        "concepto": "Bono por superar capitulo en Modo Arcade",
+        "concepto": "Bono por completar Capitulo Arcade (+30 / +45 / +60)",
         "creditos": 30,
-        "frecuenciaPorMin": 0.15,
-        "aporteCreditosMin": 4.5,
-        "notas": "Impulso al avanzar en la escalera NYX -> KRON -> VEX"
-      },
-      {
-        "id": "grifo_secreto",
-        "categoria": "exploracion",
-        "concepto": "Descubrimiento de Secreto (recompensa unica)",
-        "creditos": 40,
-        "frecuenciaPorMin": 0.08,
-        "aporteCreditosMin": 3.2,
-        "notas": "4 secretos en total (40-60 cr c/u); acelera la 1.a mejora si se explora"
+        "frecuenciaPorMin": 0.24,
+        "aporteCreditosMin": 7.2,
+        "notas": "Celebracion de cierre de capitulo en diente de sierra"
       }
     ],
     "sumideros": [
       {
         "id": "sumidero_mejora_n1",
         "categoria": "mejora",
-        "concepto": "Mejora Nivel 1 (Servos de Pulso I)",
+        "concepto": "Mejora Nivel 1 (REDONDEAR(100 * 1^1.5))",
         "creditos": -100,
         "frecuenciaPorMin": 0,
         "aporteCreditosMin": 0,
-        "notas": "Primer sumidero permanente; meta de compra entre 2 y 4 min"
+        "notas": "Primer sumidero permanente (+10 HP, +8% dano o +10% carga energia)"
+      },
+      {
+        "id": "sumidero_mejora_n2",
+        "categoria": "mejora",
+        "concepto": "Mejora Nivel 2 (REDONDEAR(100 * 2^1.5))",
+        "creditos": -283,
+        "frecuenciaPorMin": 0,
+        "aporteCreditosMin": 0,
+        "notas": "Segundo escalon permanente por rama"
+      },
+      {
+        "id": "sumidero_mejora_n3",
+        "categoria": "mejora",
+        "concepto": "Mejora Nivel 3 (REDONDEAR(100 * 3^1.5))",
+        "creditos": -520,
+        "frecuenciaPorMin": 0,
+        "aporteCreditosMin": 0,
+        "notas": "Nivel maximo por rama (3 niveles max.)"
       },
       {
         "id": "sumidero_arbol_completo",
         "categoria": "mejora",
-        "concepto": "Arbol completo de mejoras (Niveles 1 a 5)",
-        "creditos": -2821,
+        "concepto": "3 ramas completas al Nivel 3 (3 x 903 CR)",
+        "creditos": -2709,
         "frecuenciaPorMin": 0,
         "aporteCreditosMin": 0,
-        "notas": "Sumidero total de progresion permanente (100+283+520+800+1118)"
+        "notas": "Sumidero total del macro bucle (~6 corridas completas)"
       },
       {
-        "id": "sumidero_recarga_arcade",
+        "id": "sumidero_recarga_tactica",
         "categoria": "recarga",
-        "concepto": "Recarga de Nucleo (Continuar Arcade con 50% energia)",
-        "creditos": -35,
+        "concepto": "Recarga Tactica (50% energia inicial, 1 uso al ganar)",
+        "creditos": -60,
         "frecuenciaPorMin": 0,
         "aporteCreditosMin": 0,
-        "notas": "Sumidero recurrente al reintentar un rival avanzado conservando racha"
-      },
-      {
-        "id": "sumidero_sobrecarga_round",
-        "categoria": "recarga",
-        "concepto": "Bateria de Sobrecarga (+35% energia inicial por duelo)",
-        "creditos": -25,
-        "frecuenciaPorMin": 0,
-        "aporteCreditosMin": 0,
-        "notas": "Consumible tactico opcional para intentos dificiles o caza de secretos"
+        "notas": "Consumible en vista valle; si pierdes se conserva para el reintento"
       }
     ],
     "resumen": {
       "costePrimeraMejora": 100,
-      "tasaCreditosPorMin": 33.25,
-      "minutosHastaPrimeraMejora": 3.01
+      "tasaCreditosPorMin": 34.95,
+      "minutosHastaPrimeraMejora": 2.86
     }
   },
-  "CAPITULOS": [
-    {
-      "capitulo": 1,
-      "id": "cap_1_base",
-      "nombre": "BASE",
-      "rivales": [
-        "kibo",
-        "nyx"
-      ],
-      "mecanicaEnsena": "Lectura de telegraph, bloqueo terrestre (-80% dano) y castigo de recovery frente a presion rapida",
-      "picoValleDificultad": "VALLE_ENTRADA",
-      "intensidad": 4,
-      "tiempoRoundSeg": 90,
-      "bonoCreditos": 30,
-      "notasRitmo": "Cap. 1 (1 round c/u): KIBO-01 para practicar y ganar creditos -> NYX como primer examen de defensa"
-    },
-    {
-      "capitulo": 2,
-      "id": "cap_2_habilidad",
-      "nombre": "NUEVA HABILIDAD",
-      "rivales": [
-        "volt",
-        "kron"
-      ],
-      "mecanicaEnsena": "Saltar proyectiles frecuentes (zoner), cruce aereo cross-up y respeto a Super Armor dorada",
-      "picoValleDificultad": "PICO_MEDIO",
-      "intensidad": 7,
-      "tiempoRoundSeg": 90,
-      "bonoCreditos": 45,
-      "notasRitmo": "Cap. 2 (1 round c/u): VOLT-9 exige leer trayectorias -> KRON rompe el ataque frontal plano"
-    },
-    {
-      "capitulo": 3,
-      "id": "cap_3_maestria",
-      "nombre": "MAESTRIA",
-      "rivales": [
-        "sera",
-        "vex"
-      ],
-      "mecanicaEnsena": "Cambio de objetivo (destruir dron AEGIS primero) y dominio integral ante VEX en 2 fases al mejor de 3",
-      "picoValleDificultad": "PICO_CLIMAX",
-      "intensidad": 10,
-      "tiempoRoundSeg": 90,
-      "bonoCreditos": 60,
-      "notasRitmo": "Cap. 3: SERA-7 introduce prioridad de objetivos -> VEX (2 rounds) cierra el torneo en 10-15 min totales"
-    }
-  ],
   "SECRETOS": [
     {
-      "id": "sec_frecuencia_oculta",
+      "id": "sec_letrero_glitch",
       "tipo": "observacion",
-      "nombre": "Frecuencia de Diagnostico",
-      "pistaVisible": "En la barra inferior del HUD destella el indicador [H] en sincronia con el farol derecho de la arena",
-      "condicion": "Activar el visor de colisiones [H] en combate y conectar un golpe limpio",
+      "nombre": "Frecuencia Rota",
+      "pista": "En la Cyber Arena Arcade un letrero de neon AETHELGARD // 96 parpadea con chispas cian; golpealo con patada aerea [K] o atraviesalo con DASH",
+      "condicion": "Golpear con patada aerea [K] o atravesar con DASH el letrero anomalo en Modo Arcade",
       "premioCreditos": 40,
-      "premioExtra": "Paleta desbloqueable «Cian Fantasma»"
+      "premioPaleta": "blanco_hielo",
+      "archivoTitulo": "EXPEDIENTE 01 // FRECUENCIA DEL SANTUARIO",
+      "archivoTexto": "Aethelgard instaló balizas de interferencia sobre los neones de Neo-Kyoto para alterar los reflejos del dojo Cian-Ryu. Quebrar la baliza expone los ciclos de recarga de sus unidades.",
+      "archivoTip": "PATRÓN: VOLT-9 tiene 2.5 s de enfriamiento entre ondas; SERA-7 pausa su cura 1.5 s al recibir golpe."
     },
     {
-      "id": "sec_pulso_intacto",
+      "id": "sec_ejecucion_neon",
       "tipo": "habilidad",
-      "nombre": "Pulso Intacto",
-      "pistaVisible": "Inscripcion luminosa en el borde del tatami: «Quien vence sin fisura despierta el pulso dorado»",
-      "condicion": "Ganar un round por K.O. conservando el 100% de vida (Round Perfect)",
+      "nombre": "Ejecucion Neon",
+      "pista": "El nucleo de VEX colapsa bajo sobrecarga pura: remata a VEX en Fase 2 (PROTOCOLO OMEGA) con la Onda Neon [L]",
+      "condicion": "Lograr el K.O. final contra VEX en Fase 2 usando Onda Neon [L] en Modo Arcade",
       "premioCreditos": 60,
-      "premioExtra": "Insignia «Maestro Sin Sombra»"
+      "premioPaleta": "indigo_neon",
+      "archivoTitulo": "EXPEDIENTE 02 // PROTOCOLO OMEGA Y SERIE K-08",
+      "archivoTexto": "Al caer por debajo del 50 % de integridad, VEX desactiva sus limitadores éticos y entra en Protocolo Omega. Solo una descarga de Onda Neón al 100 % sobrecarga su núcleo sin margen de recuperación.",
+      "archivoTip": "PATRÓN: El especial doble de VEX deja 650 ms entre ondas y su dash carmesí tiene 240 ms de recovery."
     },
     {
-      "id": "sec_ruptura_ciclo",
+      "id": "sec_sombra_kai",
       "tipo": "retorno",
-      "nombre": "Ruptura de Ciclo",
-      "pistaVisible": "Mensaje residual de NYX tras caer: «Vuelve al Umbral cuando tu exoesqueleto alcance Nivel 2»",
-      "condicion": "Rejugar y vencer a NYX con Mejora Nivel 2 o superior en menos de 25 segundos",
-      "premioCreditos": 50,
-      "premioExtra": "Titulo «Rompedor de Ciclos»"
+      "nombre": "Eco del Exoesqueleto",
+      "pista": "Al volver al Capitulo 1 en una nueva corrida con el DASH ya desbloqueado surge una anomalia ??? en el valle",
+      "condicion": "Aceptar el duelo opcional ??? en el valle del Cap. 1 con DASH y vencer a SOMBRA-KAI",
+      "premioCreditos": 100,
+      "premioPaleta": "oceano_neon",
+      "archivoTitulo": "EXPEDIENTE 03 // PROYECTO SOMBRA CIAN-RYU",
+      "archivoTexto": "Antes de construir a VEX, Aethelgard escaneó la telemetría nerviosa de KAI para entrenar un clon inverso en la sombra del tatami. Superar al eco confirma que el instinto humano no es replicable.",
+      "archivoTip": "PATRÓN: KRON tarda 280 ms en girarse tras un cross-up con DASH a <= 140 px."
     },
     {
-      "id": "sec_memoria_k08",
+      "id": "sec_archivo_k08",
       "tipo": "narrativo",
       "nombre": "Archivo K-08 de Aethelgard",
-      "pistaVisible": "En la 2.a pantalla de IntroScene el visor de VEX muestra un codigo humano tachado: SERIE K-08",
-      "condicion": "Ver IntroScene completa sin saltar y derrotar a VEX en Fase 2 con Onda Neon",
+      "pista": "En la 2.a pantalla de IntroScene figura un codigo de serie tachado en el expediente de VEX; introducelo en ARCHIVOS",
+      "condicion": "Introducir el codigo de serie K08 en la galeria ARCHIVOS del menu (Intro rejugable desde ARCHIVOS)",
       "premioCreditos": 50,
-      "premioExtra": "Expediente de lore «Memoria K-08»"
+      "premioPaleta": "lima_pulso",
+      "archivoTitulo": "EXPEDIENTE 04 // DIRECTIVA CERO (2096)",
+      "archivoTexto": "Registro maestro clasificado bajo la serie K-08: el Torneo Cyber-Dojo fue diseñado para absorber el último estilo humano en la red neuronal de Aethelgard. Mientras KAI resista, el dojo permanece libre.",
+      "archivoTip": "PATRÓN: Todos los ataques de la CPU telegrafían >= 300 ms y quedan sin guardia durante RECOVER."
     }
   ],
   "METAS_BALANCE": {
@@ -706,14 +966,14 @@
     "jefeTTKRound": {
       "jefe": "VEX",
       "valorSeg": 70,
-      "tiempoRoundMaxSeg": 90,
+      "tiempoRoundMaxSeg": 99,
       "meta": "60–90 s por round (y <= TIEMPO_ROUND)",
       "cumple": true
     },
     "primeraMejoraMinutos": {
       "costeCreditos": 100,
-      "tasaCreditosPorMin": 33.25,
-      "valorMin": 3.01,
+      "tasaCreditosPorMin": 34.95,
+      "valorMin": 2.86,
       "meta": "2.0–4.0 min de juego",
       "cumple": true
     }

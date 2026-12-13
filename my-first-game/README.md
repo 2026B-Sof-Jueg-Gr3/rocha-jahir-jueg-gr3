@@ -128,7 +128,13 @@ El flujo de integración y despliegue continuo definido en [`../.github/workflow
 | **`P`** o **`ESC`** | Pausar / Reanudar combate |
 | **`H`** | Mostrar / Ocultar visor técnico de *Hurtboxes* (verde), *Hitboxes* cuerpo a cuerpo (rojo) y proyectiles (amarillo) en tiempo real |
 | **`M`** | Activar / Silenciar el sintetizador Web Audio API (SFX y BGM) |
-| **`F`** *(en menú)* | Iniciar **Modo Arcade** (escalera de 3 rivales: NYX, KRON y VEX) |
+| **`F`** *(en menú)* | Iniciar o continuar **Modo Arcade** (3 capítulos · 7 encuentros en diente de sierra) |
+
+### 🧪 Atajos de Depuración y Pruebas (`?debug=1`)
+Exclusivamente cuando la URL incluye el parámetro **`?debug=1`** (por ejemplo `.../my-first-game/?debug=1`), se habilitan dos atajos para pruebas rápidas de progresión y tienda:
+* **Tecla `0` *(en combate)*:** Provoca **K.O. instantáneo** sobre el rival actual.
+* **Tecla `9` *(en menú o vista intermedia)*:** Suma **`+100 CR`** al saldo permanente de créditos.
+* **Guardado aislado e integridad de récords:** Con `?debug=1` activo el progreso usa una clave aislada (`neonKombat.progreso.debug.v4`, con migración automática desde `v3`) para no alterar nunca la partida real (`neonKombat.progreso.v1`), el menú muestra `[DEBUG · guardado aislado]` y **nunca se guardan récords** (`[DEBUG] récord no guardado`). Sin `?debug=1`, las teclas `0` y `9` no tienen ningún efecto.
 
 ---
 
